@@ -7,7 +7,9 @@ export type Progress = {
   quizHistory: QuizRecord[];
 };
 
-const KEY = 'prepdeck:v1';
+const KEY = 'bisdeck:v1';
+/** Pre-rename key, read once so saved progress survives the PrepDeck → BisDeck rename. */
+const LEGACY_KEY = 'prepdeck:v1';
 const EMPTY: Progress = { known: {}, saved: {}, lastSubject: null, quizHistory: [] };
 
 let cache: Progress | null = null;
@@ -20,7 +22,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function read(): Progress {
   if (cache) return cache;
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(KEY) ?? window.localStorage.getItem(LEGACY_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     if (isRecord(parsed)) {
       cache = {

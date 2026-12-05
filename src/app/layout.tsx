@@ -10,7 +10,7 @@ const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', 
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono' });
 
 export const metadata: Metadata = {
-  title: { default: 'PrepDeck', template: '%s · PrepDeck' },
+  title: { default: 'BisDeck', template: '%s · BisDeck' },
   description: 'Front-end interview questions and answers, subject by subject and topic by topic.',
 };
 

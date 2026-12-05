@@ -27,7 +27,7 @@ export function Logo({ tagline = true }: { tagline?: boolean }) {
     <Link href="/" className="flex min-w-0 items-center gap-3 rounded-xl">
       <LogoMark />
       <span className="min-w-0">
-        <span className="block font-display text-[19px] leading-tight font-bold tracking-[-0.01em]">PrepDeck</span>
+        <span className="block font-display text-[19px] leading-tight font-bold tracking-[-0.01em]">BisDeck</span>
         {tagline ? (
           <span className="hidden truncate text-[12.5px] text-muted-foreground sm:block">Interview questions, subject by subject</span>
         ) : null}
