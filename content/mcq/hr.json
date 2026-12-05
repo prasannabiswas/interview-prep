@@ -1,0 +1,83 @@
+[
+  {
+    "id": "mcq-hr-1",
+    "difficulty": "easy",
+    "q": "You describe a difficult production bug using the STAR format. What does the T stand for?",
+    "options": ["Timeline", "Task", "Testing", "Tools"],
+    "answer": 1,
+    "explanation": "STAR is Situation, Task, Action, Result: the context, what you had to do, what you did, and the outcome.",
+    "ref": "hr-difficult-production-bug"
+  },
+  {
+    "id": "mcq-hr-2",
+    "difficulty": "easy",
+    "q": "The interviewer insists on a number for your salary expectations. What is the recommended approach?",
+    "options": ["Name one exact figure so you sound confident", "Refuse to answer until an offer is made", "Give a range and stay flexible on the overall compensation structure", "Ask for exactly what you earn now"],
+    "answer": 2,
+    "explanation": "Give a range, not one fixed number, and say you are flexible depending on the role, learning opportunity, benefits and overall structure.",
+    "ref": "hr-salary-expectations"
+  },
+  {
+    "id": "mcq-hr-3",
+    "difficulty": "easy",
+    "q": "Which reason for leaving your current company makes the best answer?",
+    "options": ["Growth: larger-scale projects and better technical exposure", "My manager is bad and the team is difficult", "Only because the salary is low", "There is no learning at all in my company"],
+    "answer": 0,
+    "explanation": "Keep the answer positive and growth-focused. Bad management, salary only, pressure or a disliked team are on the avoid list, even if true.",
+    "ref": "hr-why-leaving-current-company"
+  },
+  {
+    "id": "mcq-hr-4",
+    "difficulty": "medium",
+    "q": "A bug is reported in production. What should you do first?",
+    "options": ["Deploy a quick fix to stop the complaints", "Rewrite the module that failed", "Find out which teammate introduced it", "Understand the impact and priority"],
+    "answer": 3,
+    "explanation": "The step-by-step answer starts with understanding impact, then reproducing the issue, checking console/network/API responses and finding the root cause before fixing.",
+    "ref": "hr-handling-production-bugs"
+  },
+  {
+    "id": "mcq-hr-5",
+    "difficulty": "medium",
+    "q": "You and a teammate disagree about how to structure a frontend module. Which approach shows the maturity interviewers look for?",
+    "options": ["Listen first, explain your view with technical reasons, and choose what is best for the project", "Escalate to the manager straight away", "Agree with the teammate to avoid an argument", "Build your own version in a separate branch"],
+    "answer": 0,
+    "explanation": "Don't blame the teammate: listen, discuss the trade-offs with technical reasons, and pick the project-first solution.",
+    "ref": "hr-conflict-with-a-teammate"
+  },
+  {
+    "id": "mcq-hr-6",
+    "difficulty": "medium",
+    "q": "You are given a tight deadline. What should you do first?",
+    "options": ["Start every task in parallel and work overtime", "Clarify priority and scope: what is must-have and what can be improved later", "Skip testing to save time", "Refactor the module first so later work goes faster"],
+    "answer": 1,
+    "explanation": "Clarify priority and scope first, then break the work into small tasks, deliver the highest-priority functionality and communicate risks early.",
+    "ref": "hr-tight-deadlines"
+  },
+  {
+    "id": "mcq-hr-7",
+    "difficulty": "medium",
+    "q": "How should a frontend developer answer \"Are you comfortable with hybrid/cloud projects?\"",
+    "options": ["Claim to be a cloud infrastructure expert", "Say cloud work belongs to the backend team", "Say you are comfortable in API-driven, cloud-based environments and work with backend, DevOps and cloud teams, without claiming infrastructure expertise", "Say you would rather avoid cloud projects until you are certified"],
+    "answer": 2,
+    "explanation": "Be honest: frontend cloud work means APIs, auth, role-based access, environments and monitoring. You don't need to claim to be an infrastructure expert.",
+    "ref": "hr-hybrid-cloud-projects"
+  },
+  {
+    "id": "mcq-hr-8",
+    "difficulty": "easy",
+    "q": "Which structure is recommended for \"Explain your current project\"?",
+    "options": ["Company history, team size, manager, salary", "The tech stack only, explained in depth", "Problems in the codebase and who caused them", "Purpose, users, tech stack, your modules, impact"],
+    "answer": 3,
+    "explanation": "Start with what the project is for and who uses it, then the stack, the modules you owned, and the impact.",
+    "ref": "hr-explain-your-current-project"
+  },
+  {
+    "id": "mcq-hr-9",
+    "difficulty": "easy",
+    "q": "What is the interviewer mainly checking with \"Tell me about yourself\"?",
+    "options": ["Your personal life and hobbies", "Whether you can recite your CV word for word", "Your salary expectations", "Your background, frontend skills, project experience, communication, and role fit"],
+    "answer": 3,
+    "explanation": "They want your background, frontend skills, project experience and communication ability, and whether you fit the role.",
+    "ref": "hr-tell-me-about-yourself"
+  }
+]

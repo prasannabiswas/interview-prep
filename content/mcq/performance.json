@@ -1,0 +1,94 @@
+[
+  {
+    "id": "mcq-performance-1",
+    "difficulty": "easy",
+    "q": "Which metric replaced First Input Delay (FID) as a Core Web Vital in March 2024?",
+    "options": ["Time to First Byte (TTFB)", "Total Blocking Time (TBT)", "Interaction to Next Paint (INP)", "First Contentful Paint (FCP)"],
+    "answer": 2,
+    "explanation": "INP replaced FID because it measures responsiveness across all clicks, taps and key presses, not just the first interaction.",
+    "ref": "performance-lcp-inp-cls"
+  },
+  {
+    "id": "mcq-performance-2",
+    "difficulty": "easy",
+    "q": "Tree shaking works best with which module syntax?",
+    "options": ["ES modules (import / export)", "CommonJS (require / module.exports)", "Global script tags", "JSON imports"],
+    "answer": 0,
+    "explanation": "ES module imports and exports are static, so the bundler can see which exports are never used and drop them from the production bundle.",
+    "ref": "performance-tree-shaking"
+  },
+  {
+    "id": "mcq-performance-3",
+    "difficulty": "easy",
+    "q": "Which Chrome DevTools tab shows how much of the loaded JavaScript and CSS is never used?",
+    "options": ["Network", "Memory", "Application", "Coverage"],
+    "answer": 3,
+    "explanation": "The Coverage tab marks used and unused bytes per file. Network shows sizes and timing, and Memory finds leaks and detached DOM nodes.",
+    "ref": "performance-debugging"
+  },
+  {
+    "id": "mcq-performance-4",
+    "difficulty": "medium",
+    "q": "A user is about to tap “Buy Now” when a banner loads above it and pushes the button down. Which metric suffers, and what fixes it?",
+    "options": ["LCP; compress the banner image", "CLS; reserve space for the banner with width and height", "INP; debounce the click handler", "FID; move the banner logic to a web worker"],
+    "answer": 1,
+    "explanation": "Unexpected layout movement is Cumulative Layout Shift. Reserving space (width/height, fixed slots for ads and banners) stops content from jumping.",
+    "ref": "performance-lcp-inp-cls"
+  },
+  {
+    "id": "mcq-performance-5",
+    "difficulty": "medium",
+    "q": "Why is the second import usually better for bundle size?",
+    "code": "import _ from \"lodash\";\n_.debounce(search, 500);\n\nimport debounce from \"lodash/debounce\";\ndebounce(search, 500);",
+    "options": ["It runs debounce on a Web Worker", "It pulls in only the debounce module instead of possibly the whole library", "It caches the function in localStorage", "It makes the debounce delay shorter"],
+    "answer": 1,
+    "explanation": "Importing the whole lodash default export can bundle far more than needed; importing only the required function keeps the bundle small.",
+    "ref": "performance-bundle-size"
+  },
+  {
+    "id": "mcq-performance-6",
+    "difficulty": "medium",
+    "q": "Which image should NOT get loading=\"lazy\"?",
+    "options": ["A product thumbnail far down the page", "An image inside a modal that is closed on load", "The above-the-fold hero image that is the LCP element", "A logo in the footer"],
+    "answer": 2,
+    "explanation": "Lazy loading is for below-the-fold images. The hero image should load as early as possible (and can be preloaded), or LCP gets worse.",
+    "ref": "performance-image-optimization"
+  },
+  {
+    "id": "mcq-performance-7",
+    "difficulty": "medium",
+    "q": "Which file suits the header Cache-Control: public, max-age=31536000, immutable?",
+    "options": ["main.abc123.js, a content-hashed bundle", "index.html, which changes on every deploy", "/api/cart, a per-user response", "/api/stock, which changes every minute"],
+    "answer": 0,
+    "explanation": "A one-year immutable cache is safe only for versioned assets: a new build gets a new hash and URL, so users never see a stale file.",
+    "ref": "performance-caching"
+  },
+  {
+    "id": "mcq-performance-8",
+    "difficulty": "hard",
+    "q": "Filtering 50,000 rows on every keystroke freezes the page. Which fix targets the root cause of this jank?",
+    "options": ["Add loading=\"lazy\" to every image", "Cache the rows in localStorage", "Serve the bundle from a CDN", "Move the heavy filtering to a Web Worker and virtualize the list"],
+    "answer": 3,
+    "explanation": "Jank means the main thread is too busy to render frames. Moving heavy computation off the main thread and rendering only visible rows frees it up.",
+    "ref": "performance-ui-jank"
+  },
+  {
+    "id": "mcq-performance-9",
+    "difficulty": "hard",
+    "q": "What is the most efficient way to trigger loading the next page of an infinite list?",
+    "options": ["A scroll listener that reads scrollTop on every scroll event", "A setInterval that checks the scroll position every 100 ms", "An IntersectionObserver watching a sentinel element after the last item", "Loading every page upfront and hiding the rest with CSS"],
+    "answer": 2,
+    "explanation": "IntersectionObserver lets the browser report when the sentinel enters the viewport, without running code on every scroll event; pair it with cursor pagination and duplicate-request guards.",
+    "ref": "performance-infinite-scrolling"
+  },
+  {
+    "id": "mcq-performance-10",
+    "difficulty": "hard",
+    "q": "What does this effect cleanup achieve?",
+    "code": "useEffect(() => {\n  const controller = new AbortController();\n  fetch(\"/api/users\", { signal: controller.signal });\n  return () => controller.abort();\n}, []);",
+    "options": ["It retries the request after an error", "It cancels the in-flight request on unmount so a stale response cannot update state", "It caches the response for the next render", "It moves the fetch to the server"],
+    "answer": 1,
+    "explanation": "Aborting in the cleanup cancels stale requests when the component unmounts or the effect re-runs. The aborted fetch rejects with an AbortError, which the full example skips instead of showing an error.",
+    "ref": "performance-api-response-handling"
+  }
+]

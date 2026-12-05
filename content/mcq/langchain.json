@@ -1,0 +1,141 @@
+[
+  {
+    "id": "mcq-langchain-1",
+    "difficulty": "easy",
+    "q": "What does this expression create?",
+    "code": "chain = prompt | model | StrOutputParser()",
+    "options": [
+      "A Python generator that yields one step at a time",
+      "A RunnableSequence that passes each step's output to the next",
+      "Three API calls that run in parallel",
+      "A LangGraph StateGraph with three nodes"
+    ],
+    "answer": 1,
+    "explanation": "LCEL overloads `|` to build a `RunnableSequence`, which is itself a Runnable with `invoke`, `batch`, `stream` and async methods.",
+    "ref": "langchain-lcel"
+  },
+  {
+    "id": "mcq-langchain-2",
+    "difficulty": "easy",
+    "q": "Which message type sends a tool's result back to the model?",
+    "options": ["SystemMessage", "HumanMessage", "AIMessage", "ToolMessage"],
+    "answer": 3,
+    "explanation": "The model requests tools through `tool_calls` on an `AIMessage`; each result goes back as a `ToolMessage` with the matching `tool_call_id`.",
+    "ref": "langchain-tool-calling"
+  },
+  {
+    "id": "mcq-langchain-3",
+    "difficulty": "medium",
+    "q": "`Invoice` is a Pydantic model. What does `extractor.invoke(text)` return?",
+    "code": "extractor = model.with_structured_output(Invoice)",
+    "options": [
+      "A validated Invoice instance",
+      "A raw JSON string to parse yourself",
+      "An AIMessage whose text contains JSON",
+      "A list of tool calls"
+    ],
+    "answer": 0,
+    "explanation": "`with_structured_output` uses native structured output or tool calling and parses the reply into the schema. Pass `include_raw=True` to also get the raw message.",
+    "ref": "langchain-structured-output"
+  },
+  {
+    "id": "mcq-langchain-4",
+    "difficulty": "medium",
+    "q": "Retrieved chunks often start mid-thought and miss the sentence just before them that holds the key fact. Which change helps most directly?",
+    "options": [
+      "Lower the chat model's temperature",
+      "Switch the vector store from cosine to L2 distance",
+      "Add chunk overlap, or return neighbouring or parent chunks",
+      "Raise max_tokens on the chat model"
+    ],
+    "answer": 2,
+    "explanation": "The fact is being cut at a chunk boundary. Overlap or the small-to-big (parent document) pattern brings the surrounding context back.",
+    "ref": "langchain-text-splitting"
+  },
+  {
+    "id": "mcq-langchain-5",
+    "difficulty": "medium",
+    "q": "Users search by exact error codes such as E-4021, and pure vector search keeps missing them. What is the best fix?",
+    "options": [
+      "Raise k from 4 to 40",
+      "Add BM25 keyword search and fuse it with vector search",
+      "Switch to a larger chat model",
+      "Set chunk overlap to zero"
+    ],
+    "answer": 1,
+    "explanation": "Dense embeddings are weak at exact tokens like codes and names. Hybrid search adds keyword matching and merges the lists, for example with reciprocal rank fusion.",
+    "ref": "langchain-advanced-retrieval"
+  },
+  {
+    "id": "mcq-langchain-6",
+    "difficulty": "easy",
+    "q": "With a LangGraph checkpointer, what tells the agent which conversation's history to load?",
+    "code": "agent.invoke({\"messages\": [msg]}, config)",
+    "options": [
+      "A thread_id in config[\"configurable\"]",
+      "The system prompt",
+      "The model name",
+      "A ConversationBufferMemory object"
+    ],
+    "answer": 0,
+    "explanation": "The checkpointer saves state per `thread_id`, for example `{\"configurable\": {\"thread_id\": \"user-42\"}}`. `ConversationBufferMemory` is the legacy pre-1.0 approach.",
+    "ref": "langchain-memory"
+  },
+  {
+    "id": "mcq-langchain-7",
+    "difficulty": "hard",
+    "q": "A LangGraph node calls a payments API and then calls interrupt(). What happens when the graph is resumed with Command(resume=...)?",
+    "options": [
+      "Execution continues on the line after interrupt() and nothing re-runs",
+      "The whole graph restarts from START",
+      "The resume fails because the API was already called",
+      "The node runs again from its first line, so the API call happens again"
+    ],
+    "answer": 3,
+    "explanation": "On resume the interrupted node re-runs from the start and `interrupt()` returns the resume value, so side effects before it must be idempotent or moved after it.",
+    "ref": "langchain-human-in-the-loop"
+  },
+  {
+    "id": "mcq-langchain-8",
+    "difficulty": "medium",
+    "q": "Which is the standard way to build a tool-calling agent in LangChain 1.x?",
+    "options": [
+      "initialize_agent with a ReAct agent type",
+      "AgentExecutor with a text-parsing ReAct prompt",
+      "create_agent from langchain.agents",
+      "LLMChain with a tools argument"
+    ],
+    "answer": 2,
+    "explanation": "`create_agent` replaced `AgentExecutor` and LangGraph's `create_react_agent` in LangChain 1.0. It runs on LangGraph and supports middleware.",
+    "ref": "langchain-create-agent"
+  },
+  {
+    "id": "mcq-langchain-9",
+    "difficulty": "hard",
+    "q": "During a provider outage, users wait a long time before the backup model answers. What is the most likely cause?",
+    "code": "primary = init_chat_model(\"openai:gpt-4.1-mini\", max_retries=6, timeout=120)\nmodel = primary.with_fallbacks([backup])",
+    "options": [
+      "with_fallbacks only works with async calls",
+      "The fallback only starts after the primary exhausts its slow retries",
+      "Both models must come from the same provider",
+      "The backup model is called on every request"
+    ],
+    "answer": 1,
+    "explanation": "A fallback runs only after the primary raises, and six retries with a long timeout delay that. Keep retries and timeouts low on the primary so failover is quick.",
+    "ref": "langchain-production"
+  },
+  {
+    "id": "mcq-langchain-10",
+    "difficulty": "hard",
+    "q": "An agent can email customers. Which is the strongest defence against indirect prompt injection in uploaded documents?",
+    "options": [
+      "Scope the email tool on the server to the signed-in customer and require human approval",
+      "Tell the model in the system prompt to ignore malicious instructions",
+      "Set the temperature to 0",
+      "Use a model with a bigger context window"
+    ],
+    "answer": 0,
+    "explanation": "Prompts cannot reliably separate instructions from data, so limit what an injected model can do: server-side scoping, least privilege and approval for risky actions.",
+    "ref": "langchain-security"
+  }
+]

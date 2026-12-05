@@ -1,0 +1,93 @@
+[
+  {
+    "id": "mcq-nextjs-1",
+    "difficulty": "easy",
+    "q": "When is HTML generated with Static Site Generation (SSG)?",
+    "options": ["On every request", "At build time", "In the browser after JavaScript loads", "Only when the cache expires"],
+    "answer": 1,
+    "explanation": "SSG generates HTML once during `next build` and reuses it for every request, so it can be cached by a CDN.",
+    "ref": "nextjs-ssg"
+  },
+  {
+    "id": "mcq-nextjs-2",
+    "difficulty": "easy",
+    "q": "Which file defines the UI for the /about route in the App Router?",
+    "options": ["pages/about.tsx", "app/about.tsx", "app/about/page.tsx", "app/about/route.ts"],
+    "answer": 2,
+    "explanation": "In the App Router each folder is a route segment and `page.tsx` defines its UI. `route.ts` defines a route handler (an API endpoint).",
+    "ref": "nextjs-file-based-routing"
+  },
+  {
+    "id": "mcq-nextjs-3",
+    "difficulty": "medium",
+    "q": "What does this fetch option do in a Server Component?",
+    "code": "fetch(url, { next: { revalidate: 60 } });",
+    "options": ["Retries the request 60 times", "Times the request out after 60 seconds", "Fetches on every request", "Lets the cached page regenerate at most every 60 seconds (ISR)"],
+    "answer": 3,
+    "explanation": "`revalidate: 60` is Incremental Static Regeneration: the static result is reused and regenerated in the background after 60 seconds.",
+    "ref": "nextjs-isr"
+  },
+  {
+    "id": "mcq-nextjs-4",
+    "difficulty": "medium",
+    "q": "Which of these can cause a hydration mismatch?",
+    "options": ["Rendering new Date().toLocaleTimeString() directly", "Using next/image", "Fetching data in a Server Component", "Adding a key prop to list items"],
+    "answer": 0,
+    "explanation": "The server and the browser render at different moments, so a time-based value differs between the server HTML and the first client render.",
+    "ref": "nextjs-hydration-errors"
+  },
+  {
+    "id": "mcq-nextjs-5",
+    "difficulty": "easy",
+    "q": "Which component must be a Client Component?",
+    "options": ["A page that only displays fetched product data", "A quantity selector that uses useState and onClick", "A layout that renders a header", "A page that reads from a database"],
+    "answer": 1,
+    "explanation": "State, effects and event handlers only run in the browser, so the component needs \"use client\". Pure display and data fetching can stay on the server.",
+    "ref": "nextjs-server-vs-client-components"
+  },
+  {
+    "id": "mcq-nextjs-6",
+    "difficulty": "medium",
+    "q": "In Next.js 16, what is the middleware file called?",
+    "options": ["middleware.ts exporting middleware", "edge.ts exporting handler", "proxy.ts exporting proxy", "router.ts exporting guard"],
+    "answer": 2,
+    "explanation": "Next.js 16 renamed the middleware convention to Proxy: the file is `proxy.ts` and the exported function is `proxy`.",
+    "ref": "nextjs-middleware-proxy"
+  },
+  {
+    "id": "mcq-nextjs-7",
+    "difficulty": "easy",
+    "q": "What is hydration?",
+    "options": ["Generating HTML at build time", "Compressing JavaScript bundles", "Prefetching linked routes", "React attaching event handlers to server-rendered HTML"],
+    "answer": 3,
+    "explanation": "The server sends ready HTML; hydration is React making that HTML interactive by attaching its JavaScript behaviour.",
+    "ref": "nextjs-hydration"
+  },
+  {
+    "id": "mcq-nextjs-8",
+    "difficulty": "medium",
+    "q": "In the App Router, how do you read the id in app/products/[id]/page.tsx?",
+    "options": ["const { id } = await params;", "const { id } = useRouter().query;", "const id = getServerSideProps().id;", "const id = window.location.pathname;"],
+    "answer": 0,
+    "explanation": "`params` is passed to the page as a Promise in the App Router, so you await it. `useRouter().query` is the Pages Router.",
+    "ref": "nextjs-dynamic-routing"
+  },
+  {
+    "id": "mcq-nextjs-9",
+    "difficulty": "hard",
+    "q": "Which rendering choice fits a logged-in user dashboard that must always show fresh data?",
+    "options": ["SSG", "SSR", "ISR with a 1-day interval", "A static export"],
+    "answer": 1,
+    "explanation": "SSR generates HTML on every request, so personalised and frequently changing data is always fresh.",
+    "ref": "nextjs-ssr"
+  },
+  {
+    "id": "mcq-nextjs-10",
+    "difficulty": "hard",
+    "q": "Where can next/dynamic with { ssr: false } be used?",
+    "options": ["Anywhere in the app directory", "Only in route handlers", "Only inside a Client Component", "Only in layout.tsx"],
+    "answer": 2,
+    "explanation": "Skipping server rendering is a client-only option; using `ssr: false` in a Server Component is a build error.",
+    "ref": "nextjs-performance"
+  }
+]

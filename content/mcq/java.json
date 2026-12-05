@@ -1,0 +1,96 @@
+[
+  {
+    "id": "mcq-java-1",
+    "difficulty": "easy",
+    "q": "What does this print?",
+    "code": "Integer a = 127, b = 127;\nInteger c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));",
+    "options": ["true true", "true false", "false false", "false true"],
+    "answer": 1,
+    "explanation": "Autoboxing uses `Integer.valueOf`, which returns cached objects for -128 to 127, so `a` and `b` are the same object. 128 is outside the cache, so `c` and `d` are different objects and `==` compares references.",
+    "ref": "java-equals-vs-double-equals"
+  },
+  {
+    "id": "mcq-java-2",
+    "difficulty": "medium",
+    "q": "What does read() return?",
+    "code": "static int read() {\n    int value = 1;\n    try {\n        return value;\n    } finally {\n        value = 2;\n    }\n}",
+    "options": ["1", "2", "It does not compile", "It throws an exception"],
+    "answer": 0,
+    "explanation": "The return value is evaluated and saved before `finally` runs, so changing the local variable afterwards does not affect it. Only a `return` inside `finally` would override it.",
+    "ref": "java-final-finally-finalize"
+  },
+  {
+    "id": "mcq-java-3",
+    "difficulty": "hard",
+    "q": "What does this print?",
+    "code": "List<String> list = new ArrayList<>(List.of(\"a\", \"b\", \"c\"));\nfor (String s : list) {\n    if (s.equals(\"b\")) list.remove(s);\n}\nSystem.out.println(list);",
+    "options": ["It throws ConcurrentModificationException", "[a, b, c]", "[a]", "[a, c]"],
+    "answer": 3,
+    "explanation": "Removing the second-to-last element shrinks `size` to 2, so `hasNext()` returns false before `next()` can check `modCount`. No exception is thrown and `c` is never visited, which is why fail-fast behaviour is only best-effort.",
+    "ref": "java-fail-fast-iterators"
+  },
+  {
+    "id": "mcq-java-4",
+    "difficulty": "medium",
+    "q": "What does this print?",
+    "code": "List<Integer> nums = List.of(1, 2, 3);\nnums.stream().map(x -> {\n    System.out.print(x);\n    return x * 2;\n});\nSystem.out.print(\"done\");",
+    "options": ["123done", "246done", "done", "It does not compile"],
+    "answer": 2,
+    "explanation": "`map` is a lazy intermediate operation. Without a terminal operation the pipeline never runs, so only `done` is printed.",
+    "ref": "java-streams-grouping-laziness"
+  },
+  {
+    "id": "mcq-java-5",
+    "difficulty": "hard",
+    "q": "Keys with well-spread hash codes are added to a map created with new HashMap<>(). When does its bucket array first grow from 16 to 32?",
+    "options": ["When the 12th entry is added", "When the 13th entry is added", "When the 16th entry is added", "When any bucket holds 8 entries"],
+    "answer": 1,
+    "explanation": "The threshold is capacity × load factor, 16 × 0.75 = 12, and `put` resizes when `++size > threshold`. So the 13th entry triggers the resize.",
+    "ref": "java-hashmap-internals"
+  },
+  {
+    "id": "mcq-java-6",
+    "difficulty": "easy",
+    "q": "Employee overrides equals() to compare ids but does not override hashCode(). Two employees with the same id are added to a HashSet. What usually happens?",
+    "options": ["The second add() throws an exception", "The set keeps only the first employee", "The set keeps both, because they land in different buckets", "It does not compile"],
+    "answer": 2,
+    "explanation": "`HashSet` picks a bucket with `hashCode()` before it ever calls `equals()`. The default identity hash codes differ, so `equals` is never called and both objects are stored.",
+    "ref": "java-equals-hashcode"
+  },
+  {
+    "id": "mcq-java-7",
+    "difficulty": "medium",
+    "q": "Several threads run count++ on a field declared volatile int count. What does volatile guarantee here?",
+    "options": ["Each thread sees the latest written value, but increments can still be lost", "Every increment is atomic", "Only one thread can run count++ at a time", "Nothing, because volatile only applies to long and double"],
+    "answer": 0,
+    "explanation": "`volatile` gives visibility and ordering, not atomicity. `count++` is a read, an add and a write, so two threads can interleave and lose an update; use `AtomicInteger` or a lock.",
+    "ref": "java-volatile-synchronized-happens-before"
+  },
+  {
+    "id": "mcq-java-8",
+    "difficulty": "medium",
+    "q": "A public @Transactional method, called from another bean, saves two rows and then throws IOException. With default settings, what happens to the rows?",
+    "options": ["Both rows are rolled back", "Only the second row is rolled back", "Spring refuses to start because the method throws a checked exception", "Both rows are committed"],
+    "answer": 3,
+    "explanation": "By default Spring rolls back only on unchecked exceptions and `Error`. A checked exception such as `IOException` lets the transaction commit unless you set `rollbackFor`.",
+    "ref": "java-transactional-pitfalls"
+  },
+  {
+    "id": "mcq-java-9",
+    "difficulty": "easy",
+    "q": "What is the default fetch type of a JPA @ManyToOne association?",
+    "options": ["EAGER", "LAZY", "LAZY in Spring Data repositories, EAGER elsewhere", "There is no default, so it must always be set"],
+    "answer": 0,
+    "explanation": "`@ManyToOne` and `@OneToOne` default to `EAGER`, while `@OneToMany` and `@ManyToMany` default to `LAZY`. Most teams set `fetch = FetchType.LAZY` explicitly and fetch per use case.",
+    "ref": "java-jpa-n-plus-one"
+  },
+  {
+    "id": "mcq-java-10",
+    "difficulty": "medium",
+    "q": "Your app defines its own ObjectMapper bean. Why doesn't Spring Boot's Jackson auto-configuration create a second one?",
+    "options": ["Component scanning removes duplicate beans", "Its ObjectMapper bean is guarded by @ConditionalOnMissingBean", "Spring Boot skips auto-configuration when any @Configuration class exists", "The last bean registered silently replaces the first"],
+    "answer": 1,
+    "explanation": "Auto-configured beans are guarded by conditions such as `@ConditionalOnMissingBean`, and auto-configurations are processed after your own beans, so Boot sees yours and backs off.",
+    "ref": "java-spring-boot-auto-configuration"
+  }
+]

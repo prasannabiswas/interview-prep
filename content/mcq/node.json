@@ -1,0 +1,110 @@
+[
+  {
+    "id": "mcq-node-1",
+    "difficulty": "easy",
+    "q": "In which phase of the Node.js event loop do setImmediate callbacks run?",
+    "options": ["Timers", "Poll", "Check", "Close callbacks"],
+    "answer": 2,
+    "explanation": "The check phase exists for `setImmediate` callbacks and runs right after the poll phase, which is why `setImmediate` is the way to run something after pending I/O.",
+    "ref": "node-event-loop-phases"
+  },
+  {
+    "id": "mcq-node-2",
+    "difficulty": "medium",
+    "q": "What does this CommonJS file print?",
+    "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nprocess.nextTick(() => console.log('D'));\nconsole.log('E');",
+    "options": ["A E D C B", "A E C D B", "A B C D E", "A E B D C"],
+    "answer": 0,
+    "explanation": "Synchronous code runs first (A, E), then the `nextTick` queue (D), then promise microtasks (C), and the timer runs in a later event loop phase (B). In an `.mjs` file, C would print before D.",
+    "ref": "node-nexttick-vs-setimmediate"
+  },
+  {
+    "id": "mcq-node-3",
+    "difficulty": "hard",
+    "q": "What does this print?",
+    "code": "const fs = require('node:fs');\n\nfs.readFile(__filename, () => {\n  setTimeout(() => console.log('timeout'), 0);\n  setImmediate(() => console.log('immediate'));\n  process.nextTick(() => console.log('tick'));\n});",
+    "options": ["timeout immediate tick", "tick timeout immediate", "It varies between runs", "tick immediate timeout"],
+    "answer": 3,
+    "explanation": "The `nextTick` callback runs as soon as the I/O callback returns. That callback ran in the poll phase, so the check phase (`setImmediate`) comes before the loop wraps round to timers, and the order is fixed.",
+    "ref": "node-nexttick-vs-setimmediate"
+  },
+  {
+    "id": "mcq-node-4",
+    "difficulty": "medium",
+    "q": "Which of these does NOT use libuv's thread pool?",
+    "options": ["fs.readFile()", "Reading data from a TCP socket, such as an incoming HTTP request", "crypto.pbkdf2()", "dns.lookup()"],
+    "answer": 1,
+    "explanation": "Network sockets use the operating system's non-blocking I/O (epoll, kqueue, IOCP) directly on the event loop. File system calls, `dns.lookup`, async crypto and zlib run on the pool, which has 4 threads by default.",
+    "ref": "node-libuv-thread-pool"
+  },
+  {
+    "id": "mcq-node-5",
+    "difficulty": "medium",
+    "q": "Why prefer stream.pipeline() over chaining .pipe() calls?",
+    "options": [
+      "It runs each stream on its own worker thread",
+      "It reads the whole source into memory first, so errors can't happen midway",
+      "It forwards an error from any stream and destroys all of them, with one callback or promise for the whole chain",
+      "It turns off backpressure so data flows faster"
+    ],
+    "answer": 2,
+    "explanation": "`pipe()` handles backpressure but not errors, so a failure can leave other streams open and leak file descriptors. `pipeline` handles backpressure, cleanup and error propagation together.",
+    "ref": "node-streams-backpressure"
+  },
+  {
+    "id": "mcq-node-6",
+    "difficulty": "easy",
+    "q": "What does this print?",
+    "code": "const { EventEmitter } = require('node:events');\n\nconst bus = new EventEmitter();\nbus.on('order', (id) => console.log('listener', id));\n\nconsole.log('before');\nbus.emit('order', 42);\nconsole.log('after');",
+    "options": ["before listener 42 after", "before after listener 42", "listener 42 before after", "before after (the listener never runs)"],
+    "answer": 0,
+    "explanation": "`emit()` calls every listener synchronously, in registration order, before it returns. Events are not queued on the event loop.",
+    "ref": "node-eventemitter"
+  },
+  {
+    "id": "mcq-node-7",
+    "difficulty": "easy",
+    "q": "In an ES module, what replaces CommonJS's __dirname?",
+    "options": ["process.cwd()", "module.path", "require.main.path", "import.meta.dirname"],
+    "answer": 3,
+    "explanation": "`__dirname` does not exist in ES modules. `import.meta.dirname` is the directory of the current file, while `process.cwd()` is wherever the process was started from, which is often different.",
+    "ref": "node-commonjs-vs-esm"
+  },
+  {
+    "id": "mcq-node-8",
+    "difficulty": "medium",
+    "q": "On current Node versions, what happens by default when a promise rejects and nothing handles it?",
+    "options": [
+      "A warning is printed and the process keeps running",
+      "It is raised as an uncaught exception and the process exits with a non-zero code",
+      "The rejection is silently ignored",
+      "Node retries the promise once"
+    ],
+    "answer": 1,
+    "explanation": "Since Node 15 the default `--unhandled-rejections` mode is `throw`, so the rejection becomes an uncaught exception. Registering a `process.on('unhandledRejection')` listener disables that default.",
+    "ref": "node-error-handling"
+  },
+  {
+    "id": "mcq-node-9",
+    "difficulty": "hard",
+    "q": "Which versions does the npm range ^0.4.2 allow?",
+    "options": [">=0.4.2 <1.0.0", "Exactly 0.4.2", ">=0.4.2 <0.5.0", "Any version from 0.4.2 upwards"],
+    "answer": 2,
+    "explanation": "For 0.x versions the caret allows changes only to the right of the first non-zero number, because a 0.x minor bump may be breaking. `^1.4.2` would allow everything below 2.0.0.",
+    "ref": "node-semver-lockfiles"
+  },
+  {
+    "id": "mcq-node-10",
+    "difficulty": "medium",
+    "q": "How does Express recognise error-handling middleware?",
+    "options": [
+      "It is registered with app.error()",
+      "It is the last app.use() call, whatever its signature",
+      "It is an async function",
+      "The function declares exactly four parameters: (err, req, res, next)"
+    ],
+    "answer": 3,
+    "explanation": "Express checks the function's arity. Removing the unused `next` parameter turns it into ordinary middleware that never receives errors.",
+    "ref": "node-express-middleware"
+  }
+]

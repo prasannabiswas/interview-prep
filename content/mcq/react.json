@@ -1,0 +1,97 @@
+[
+  {
+    "id": "mcq-react-1",
+    "difficulty": "easy",
+    "q": "Which hook stores a mutable value without causing a re-render when it changes?",
+    "options": ["useState", "useRef", "useMemo", "useEffect"],
+    "answer": 1,
+    "explanation": "Changing `ref.current` does not trigger a render. `useRef` is also used for DOM access.",
+    "ref": "react-core-hooks"
+  },
+  {
+    "id": "mcq-react-2",
+    "difficulty": "easy",
+    "q": "What kind of input is this?",
+    "code": "const inputRef = React.useRef<HTMLInputElement>(null);\n\n<input ref={inputRef} />;",
+    "options": ["Controlled, because React holds a ref to it", "Read-only, because it has no onChange handler", "Controlled, because it re-renders on every keystroke", "Uncontrolled, because the DOM holds the value"],
+    "answer": 3,
+    "explanation": "There is no `value` prop, so the DOM keeps the value and you read it through the ref. A controlled input gets `value` from state and updates it in `onChange`.",
+    "ref": "react-controlled-vs-uncontrolled"
+  },
+  {
+    "id": "mcq-react-3",
+    "difficulty": "medium",
+    "q": "A click handler runs these three updates. How many times does the component re-render?",
+    "code": "setCount((prev) => prev + 1);\nsetName(\"Surya\");\nsetOpen(true);",
+    "options": ["Once, because React batches the updates", "Three times, once per setter", "Twice: once for the functional update, once for the rest", "Not at all until the next event"],
+    "answer": 0,
+    "explanation": "React batches multiple state updates into a single render cycle instead of rendering three times.",
+    "ref": "react-batching"
+  },
+  {
+    "id": "mcq-react-4",
+    "difficulty": "hard",
+    "q": "The user clicks Add three times. What does the interval log after that?",
+    "code": "function Counter() {\n  const [count, setCount] = React.useState(0);\n\n  React.useEffect(() => {\n    const timer = setInterval(() => {\n      console.log(count);\n    }, 1000);\n\n    return () => clearInterval(timer);\n  }, []);\n\n  return <button onClick={() => setCount(count + 1)}>Add</button>;\n}",
+    "options": ["3", "1", "0", "undefined"],
+    "answer": 2,
+    "explanation": "The effect ran once because of `[]`, so the interval callback closed over the first render's `count`, which is 0. That is a stale closure.",
+    "ref": "react-stale-closures"
+  },
+  {
+    "id": "mcq-react-5",
+    "difficulty": "medium",
+    "q": "What do keys do when React reconciles a list?",
+    "options": ["Sort the items before rendering", "Help React identify each item, so it avoids unnecessary remounts", "Make list items accessible to screen readers", "Cache the list between page loads"],
+    "answer": 1,
+    "explanation": "Keys let reconciliation match old and new list items correctly, so React updates only what changed instead of remounting items.",
+    "ref": "react-reconciliation-and-keys"
+  },
+  {
+    "id": "mcq-react-6",
+    "difficulty": "hard",
+    "q": "What does React Fiber make possible?",
+    "options": ["Splitting rendering into small units that can be prioritized, paused and resumed", "Rendering components on the server", "Compiling JSX into JavaScript", "Sharing state between components without props"],
+    "answer": 0,
+    "explanation": "Fiber is React's internal architecture for rendering and reconciliation. It lets concurrent updates be split into chunks and interrupted for urgent work like a click.",
+    "ref": "react-fiber"
+  },
+  {
+    "id": "mcq-react-7",
+    "difficulty": "medium",
+    "q": "This interval keeps running after the component unmounts. What is the fix?",
+    "code": "useEffect(() => {\n  setInterval(() => {\n    console.log(\"Running...\");\n  }, 1000);\n}, []);",
+    "options": ["Add the interval to the dependency array", "Wrap the callback in useCallback", "Move setInterval into the component body", "Store the interval id and return () => clearInterval(intervalId) from the effect"],
+    "answer": 3,
+    "explanation": "The effect's cleanup function runs on unmount, so clearing the interval there stops it and frees what its callback holds.",
+    "ref": "react-memory-leaks"
+  },
+  {
+    "id": "mcq-react-8",
+    "difficulty": "medium",
+    "q": "Why does Child still re-render every time Parent renders?",
+    "code": "const Child = React.memo(function Child({ user }: { user: { name: string } }) {\n  return <p>{user.name}</p>;\n});\n\nfunction Parent() {\n  return <Child user={{ name: \"Surya\" }} />;\n}",
+    "options": ["React.memo only works with class components", "Child has no key prop", "A new user object is created on every render, so the prop comparison fails", "Function components always re-render"],
+    "answer": 2,
+    "explanation": "`React.memo` compares props by reference, and an inline object is new on every render. Memoizing it with `useMemo` keeps the reference stable.",
+    "ref": "react-unnecessary-re-renders"
+  },
+  {
+    "id": "mcq-react-9",
+    "difficulty": "hard",
+    "q": "A user searches \"react\" and then quickly \"redux\". The \"react\" response arrives last and overwrites the results. What prevents this?",
+    "options": ["Wrapping the results list in React.memo", "Aborting the stale request or ignoring responses that are not from the latest request ID", "Increasing the debounce delay", "Storing the results in useRef instead of state"],
+    "answer": 1,
+    "explanation": "This is a race condition: the responses completed out of order. Cancelling stale requests or tracking request IDs makes sure only the latest response updates the UI.",
+    "ref": "react-race-conditions"
+  },
+  {
+    "id": "mcq-react-10",
+    "difficulty": "medium",
+    "q": "A component fetches inside useEffect with an AbortController. Where should controller.abort() be called?",
+    "options": ["Right after fetch() is called", "In the catch block", "In the effect's cleanup function", "In a separate useEffect with no dependencies"],
+    "answer": 2,
+    "explanation": "The cleanup runs on unmount and before the effect re-runs, so aborting there cancels a request whose result is no longer needed.",
+    "ref": "react-cancel-api-requests"
+  }
+]

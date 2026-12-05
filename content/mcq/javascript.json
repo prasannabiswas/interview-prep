@@ -1,0 +1,101 @@
+[
+  {
+    "id": "mcq-javascript-1",
+    "difficulty": "medium",
+    "q": "What does this code log?",
+    "code": "console.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nqueueMicrotask(() => console.log(\"4\"));\nconsole.log(\"5\");",
+    "options": ["1 5 2 3 4", "1 5 3 4 2", "1 2 3 4 5", "1 5 4 3 2"],
+    "answer": 1,
+    "explanation": "Synchronous logs run first (1, 5). Both microtasks then run in the order they were queued (3, 4), and the setTimeout macrotask runs last (2).",
+    "ref": "javascript-microtask-vs-macrotask"
+  },
+  {
+    "id": "mcq-javascript-2",
+    "difficulty": "easy",
+    "q": "What happens when this code runs?",
+    "code": "console.log(x);\nlet x = 10;",
+    "options": ["Logs undefined, because let is hoisted like var", "Logs 10", "Logs null", "Throws a ReferenceError, because x is in the Temporal Dead Zone"],
+    "answer": 3,
+    "explanation": "`let` and `const` are hoisted but stay in the Temporal Dead Zone until their declaration line, so reading `x` early throws. Only `var` is hoisted with `undefined`.",
+    "ref": "javascript-hoisting"
+  },
+  {
+    "id": "mcq-javascript-3",
+    "difficulty": "medium",
+    "q": "What does this code log?",
+    "code": "function createCounter() {\n  let count = 0;\n  return function () {\n    count++;\n    return count;\n  };\n}\n\nconst a = createCounter();\nconst b = createCounter();\na();\na();\nconsole.log(a(), b());",
+    "options": ["3 1", "3 3", "1 1", "2 1"],
+    "answer": 0,
+    "explanation": "Each call to createCounter creates a new closure with its own `count`. `a` has been called three times by the log, while `b` is on its first call.",
+    "ref": "javascript-closures"
+  },
+  {
+    "id": "mcq-javascript-4",
+    "difficulty": "hard",
+    "q": "What does this code log?",
+    "code": "const slow = new Promise((resolve) => setTimeout(() => resolve(\"slow\"), 500));\nconst fast = new Promise((_, reject) => setTimeout(() => reject(\"fast failed\"), 100));\n\nPromise.race([slow, fast])\n  .then((v) => console.log(\"then\", v))\n  .catch((e) => console.log(\"catch\", e));",
+    "options": ["then slow", "then fast failed", "catch fast failed", "Nothing is logged until both promises settle"],
+    "answer": 2,
+    "explanation": "`Promise.race` settles with the first promise that settles, whether it succeeds or fails. The rejection at 100 ms wins, so `.catch` runs.",
+    "ref": "javascript-promise-all-race-allsettled"
+  },
+  {
+    "id": "mcq-javascript-5",
+    "difficulty": "easy",
+    "q": "What does this code log?",
+    "code": "const count = 0;\nconsole.log(count || 10, count ?? 10);",
+    "options": ["0 0", "10 10", "0 10", "10 0"],
+    "answer": 3,
+    "explanation": "`||` falls back for any falsy value, including 0. `??` falls back only for `null` or `undefined`, so it keeps 0.",
+    "ref": "javascript-nullish-coalescing"
+  },
+  {
+    "id": "mcq-javascript-6",
+    "difficulty": "medium",
+    "q": "What does this code log?",
+    "code": "const user = { name: \"Surya\", address: { city: \"Kolkata\" } };\nconst copy = { ...user };\n\ncopy.name = \"Rahul\";\ncopy.address.city = \"Delhi\";\n\nconsole.log(user.name, user.address.city);",
+    "options": ["Surya Delhi", "Rahul Delhi", "Surya Kolkata", "Rahul Kolkata"],
+    "answer": 0,
+    "explanation": "Spread makes a shallow copy: `name` is copied, but `address` is the same nested object in both, so changing the city changes the original.",
+    "ref": "javascript-shallow-vs-deep-copy"
+  },
+  {
+    "id": "mcq-javascript-7",
+    "difficulty": "easy",
+    "q": "`search` is debounced with a 500 ms delay, and these four calls happen within a few milliseconds. What is logged?",
+    "code": "search(\"j\");\nsearch(\"ja\");\nsearch(\"jav\");\nsearch(\"java\");",
+    "options": ["Searching for: j", "Searching for: java", "All four searches, one after another", "Nothing, because every call cancels the timer"],
+    "answer": 1,
+    "explanation": "Each call clears the previous timer and starts a new one, so only the final call runs, 500 ms after the user stops typing.",
+    "ref": "javascript-debouncing"
+  },
+  {
+    "id": "mcq-javascript-8",
+    "difficulty": "hard",
+    "q": "A handler is wrapped with the throttle from the answer using a 1000 ms limit. It is then called at 0 ms, 300 ms, 900 ms and 1200 ms. Which calls actually run?",
+    "options": ["Only the 0 ms call", "The 0 ms and 900 ms calls", "The 0 ms and 1200 ms calls", "All four, each delayed by 1000 ms"],
+    "answer": 2,
+    "explanation": "The 0 ms call runs and blocks further calls for 1000 ms, so the 300 ms and 900 ms calls are dropped (this version has no trailing call). The 1200 ms call runs because the block has ended.",
+    "ref": "javascript-throttling"
+  },
+  {
+    "id": "mcq-javascript-9",
+    "difficulty": "medium",
+    "q": "What does this code log?",
+    "code": "const animal = {\n  eat() {\n    return \"Eating\";\n  },\n};\n\nconst dog = Object.create(animal);\n\nconsole.log(dog.eat(), dog.hasOwnProperty(\"eat\"));",
+    "options": ["Eating true", "TypeError: dog.eat is not a function", "undefined false", "Eating false"],
+    "answer": 3,
+    "explanation": "`dog` does not have its own `eat`; JavaScript finds it on `animal` through the prototype chain. So the call works, but `hasOwnProperty` is false.",
+    "ref": "javascript-prototypal-inheritance"
+  },
+  {
+    "id": "mcq-javascript-10",
+    "difficulty": "hard",
+    "q": "After these lines run, can the { name: \"Surya\" } object be garbage-collected?",
+    "code": "let user = { name: \"Surya\" };\nconst admins = [user];\n\nuser = null;",
+    "options": ["Yes, right after user = null", "Only when the page reloads", "No, because the admins array still references it", "No, objects declared with let are never collected"],
+    "answer": 2,
+    "explanation": "Garbage collection is based on reachability. The object is still reachable through `admins`, so it stays in memory until that reference is removed.",
+    "ref": "javascript-garbage-collection"
+  }
+]

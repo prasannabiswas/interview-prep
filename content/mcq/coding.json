@@ -1,0 +1,96 @@
+[
+  {
+    "id": "mcq-coding-1",
+    "difficulty": "easy",
+    "q": "A debounced search (500 ms) is called with \"m\", \"mo\", \"mob\" and \"mobile\" in quick succession. What gets logged?",
+    "options": ["API call for: m", "API call for: m, then API call for: mobile", "API call for: mobile", "All four API calls, 500 ms apart"],
+    "answer": 2,
+    "explanation": "Every call clears the previous timer and starts a new one, so only the last call survives and runs 500 ms after it.",
+    "ref": "coding-debounce"
+  },
+  {
+    "id": "mcq-coding-2",
+    "difficulty": "medium",
+    "q": "With the canRun throttle (limit 1000 ms), what happens to a call made 300 ms after the first one?",
+    "options": ["It is dropped; there is no trailing call", "It is queued and runs when the 1000 ms ends", "It restarts the 1000 ms wait", "It runs immediately and cancels the first call"],
+    "answer": 0,
+    "explanation": "`canRun` is false during the wait, so the call returns early and is lost. Lodash's `throttle` adds a trailing call by default.",
+    "ref": "coding-throttle"
+  },
+  {
+    "id": "mcq-coding-3",
+    "difficulty": "medium",
+    "q": "What does this log, using findSecondLargest from this deck?",
+    "code": "console.log(findSecondLargest([10, 20, 20, 8]));",
+    "options": ["20", "10", "8", "null"],
+    "answer": 1,
+    "explanation": "10 is pushed down to second place when 20 arrives. The second 20 equals `largest`, so `num !== largest` skips it, and 8 is smaller than 10.",
+    "ref": "coding-second-largest"
+  },
+  {
+    "id": "mcq-coding-4",
+    "difficulty": "easy",
+    "q": "What does this log?",
+    "code": "function findMissingNumber(arr: number[], n: number): number {\n  const expectedSum = (n * (n + 1)) / 2;\n  const actualSum = arr.reduce((sum, num) => sum + num, 0);\n\n  return expectedSum - actualSum;\n}\n\nconsole.log(findMissingNumber([1, 2, 3, 5, 6], 6));",
+    "options": ["5", "6", "3", "4"],
+    "answer": 3,
+    "explanation": "The expected sum is 6 × 7 / 2 = 21 and the actual sum is 17, so the missing number is 4.",
+    "ref": "coding-missing-number"
+  },
+  {
+    "id": "mcq-coding-5",
+    "difficulty": "medium",
+    "q": "What is the time complexity of merging two sorted arrays of lengths n and m with two pointers?",
+    "options": ["O(n × m)", "O((n + m) log(n + m))", "O(n + m)", "O(log n + log m)"],
+    "answer": 2,
+    "explanation": "Each step pushes one element and moves one pointer, so every element is visited once. Concatenating and sorting would be O((n + m) log(n + m)).",
+    "ref": "coding-merge-sorted-arrays"
+  },
+  {
+    "id": "mcq-coding-6",
+    "difficulty": "hard",
+    "q": "In the hash-map Two Sum, why is target - nums[i] looked up before nums[i] is stored?",
+    "options": ["It keeps the map sorted by value", "So a number is never paired with itself", "It makes each lookup O(log n)", "An unordered_map cannot hold the value otherwise"],
+    "answer": 1,
+    "explanation": "If 3 were stored first, target 6 would match index i with itself. Looking up first means the map only holds earlier indices, and [3, 3] still works because the first 3 is already stored.",
+    "ref": "coding-two-sum"
+  },
+  {
+    "id": "mcq-coding-7",
+    "difficulty": "medium",
+    "q": "What does isValidParentheses return for this input, and why?",
+    "code": "isValidParentheses(\"([)]\");",
+    "options": ["false, because ')' finds '[' on top of the stack", "true, because every opener has a closer", "true, because each bracket type appears an even number of times", "false, because the string length is odd"],
+    "answer": 0,
+    "explanation": "After '(' and '[' are pushed, ')' pops '[', which is not its matching opener, so the function returns false immediately.",
+    "ref": "coding-valid-parentheses"
+  },
+  {
+    "id": "mcq-coding-8",
+    "difficulty": "medium",
+    "q": "What is the time complexity of removeDuplicatesManual, which pushes an item only if !result.includes(item)?",
+    "options": ["O(n)", "O(log n)", "O(n log n)", "O(n²)"],
+    "answer": 3,
+    "explanation": "`includes` scans the growing result array for each of the n items, so the worst case is O(n²). `[...new Set(arr)]` is O(n).",
+    "ref": "coding-remove-duplicates"
+  },
+  {
+    "id": "mcq-coding-9",
+    "difficulty": "easy",
+    "q": "What does this log, using firstNonRepeatingChar from this deck?",
+    "code": "console.log(firstNonRepeatingChar(\"swiss\"));",
+    "options": ["s", "w", "i", "null"],
+    "answer": 1,
+    "explanation": "The counts are s: 3, w: 1, i: 1. The second pass returns the first character in string order with count 1, which is w.",
+    "ref": "coding-first-non-repeating-char"
+  },
+  {
+    "id": "mcq-coding-10",
+    "difficulty": "hard",
+    "q": "Why does the myMap polyfill call callback.call(thisArg, this[i], i, this) instead of callback(this[i], i, this)?",
+    "options": ["So this inside the callback is the optional thisArg, like native map", "To make the loop run faster", "Because arrow functions cannot be called directly", "To copy the array before mapping"],
+    "answer": 0,
+    "explanation": "`call` sets the callback's `this` to `thisArg`, matching the native `map(callback, thisArg)` signature. Arrow functions ignore it, but regular functions use it.",
+    "ref": "coding-implement-array-map"
+  }
+]

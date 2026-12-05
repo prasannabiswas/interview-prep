@@ -1,0 +1,93 @@
+[
+  {
+    "id": "mcq-browser-1",
+    "difficulty": "easy",
+    "q": "What is the correct order of the browser rendering pipeline?",
+    "options": ["DOM + CSSOM → Render tree → Layout → Paint → Composite", "Render tree → DOM + CSSOM → Paint → Layout → Composite", "DOM → Layout → CSSOM → Paint → Composite", "DOM + CSSOM → Paint → Layout → Render tree → Composite"],
+    "answer": 0,
+    "explanation": "The browser builds the DOM and CSSOM, combines them into the render tree, calculates layout, paints pixels, and finally composites the layers on screen.",
+    "ref": "browser-rendering-pipeline"
+  },
+  {
+    "id": "mcq-browser-2",
+    "difficulty": "medium",
+    "q": "For a smooth animation, which properties should you animate so the browser can skip layout and paint and only composite?",
+    "options": ["width and height", "margin and padding", "transform and opacity", "top and left"],
+    "answer": 2,
+    "explanation": "`transform` and `opacity` can be handled at the compositing step, often on the GPU. Changing size, spacing or position triggers reflow.",
+    "ref": "browser-repaint-reflow-compositing"
+  },
+  {
+    "id": "mcq-browser-3",
+    "difficulty": "hard",
+    "q": "Which header lets the browser revalidate cached API data with the server instead of downloading it again?",
+    "options": ["Access-Control-Allow-Origin", "Content-Type", "X-Frame-Options", "ETag"],
+    "answer": 3,
+    "explanation": "An ETag identifies a version of the response. The browser sends it back and, if nothing changed, the server replies 304 Not Modified without a body.",
+    "ref": "browser-caching-strategies"
+  },
+  {
+    "id": "mcq-browser-4",
+    "difficulty": "medium",
+    "q": "Which of these can a service worker do?",
+    "options": ["Read and change the page’s DOM directly", "Intercept network requests and serve cached files, even offline", "Read HttpOnly cookies from JavaScript", "Let the page skip CORS checks for cross-origin APIs"],
+    "answer": 1,
+    "explanation": "A service worker is a background script between the page and the network, so it can cache assets and serve them offline. It has no DOM access and cannot bypass CORS or HttpOnly.",
+    "ref": "browser-service-workers"
+  },
+  {
+    "id": "mcq-browser-5",
+    "difficulty": "easy",
+    "q": "An app on https://app.com calls an API on https://api.com that sends no CORS headers. What stops the app from reading the response?",
+    "options": ["The API server refuses the connection", "The browser", "The DNS resolver", "The CDN"],
+    "answer": 1,
+    "explanation": "CORS is enforced by the browser: without a matching Access-Control-Allow-Origin header, it does not let the page's JavaScript read the response. Tools like curl are not affected.",
+    "ref": "browser-cors"
+  },
+  {
+    "id": "mcq-browser-6",
+    "difficulty": "medium",
+    "q": "Which approach handles a flaky API gracefully?",
+    "options": ["Retry immediately in a loop until it succeeds", "Reload the whole page on the first failure", "Show a blank screen and log nothing", "A few retries with exponential backoff, then fallback UI with a manual retry"],
+    "answer": 3,
+    "explanation": "Limited retries with growing delays avoid hammering a struggling server, and fallback UI with manual retry keeps the user in control. Infinite retries should be avoided.",
+    "ref": "browser-api-retries"
+  },
+  {
+    "id": "mcq-browser-7",
+    "difficulty": "easy",
+    "q": "An admin can delete users but a normal user cannot. Which concept decides this?",
+    "options": ["Authorization", "Authentication", "CORS", "Hydration"],
+    "answer": 0,
+    "explanation": "Authentication verifies who you are; authorization checks what you are allowed to do after your identity is verified.",
+    "ref": "browser-authn-vs-authz"
+  },
+  {
+    "id": "mcq-browser-8",
+    "difficulty": "hard",
+    "q": "What does refresh token rotation mean?",
+    "options": ["A new access token is issued on every API call", "The refresh token is moved between localStorage and sessionStorage", "Each refresh issues a new refresh token and the old one stops working", "The server signs tokens with a different secret every day"],
+    "answer": 2,
+    "explanation": "With rotation, every refresh returns a new refresh token and invalidates the old one, so a leaked refresh token stops working once it has been used.",
+    "ref": "browser-jwt-refresh-flow"
+  },
+  {
+    "id": "mcq-browser-9",
+    "difficulty": "medium",
+    "q": "Where is the safest place to keep a refresh token in a browser app?",
+    "options": ["localStorage, so it survives reloads", "An HttpOnly, Secure, SameSite cookie", "sessionStorage, so it clears when the tab closes", "A normal cookie that JavaScript reads and attaches to requests"],
+    "answer": 1,
+    "explanation": "JavaScript cannot read an HttpOnly cookie, so an XSS bug cannot steal the token; Secure limits it to HTTPS and SameSite reduces CSRF. Web Storage is readable by any script on the page.",
+    "ref": "browser-token-storage"
+  },
+  {
+    "id": "mcq-browser-10",
+    "difficulty": "hard",
+    "q": "What is the risk in this component?",
+    "code": "function Comment({ userInput }: { userInput: string }) {\n  return <div dangerouslySetInnerHTML={{ __html: userInput }} />;\n}",
+    "options": ["Unsanitized user HTML can run attacker scripts (XSS)", "It triggers a CORS error", "It exposes the page to clickjacking", "It forces a full reflow on every render"],
+    "answer": 0,
+    "explanation": "dangerouslySetInnerHTML skips React's escaping, so markup like <img onerror=...> can run scripts. Render user input as text, sanitize any HTML, and add a CSP.",
+    "ref": "browser-security-vulnerabilities"
+  }
+]

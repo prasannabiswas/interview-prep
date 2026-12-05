@@ -1,0 +1,296 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-foreground-2: var(--foreground-2);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-bad: var(--bad);
+  --color-bad-text: var(--bad-text);
+  --color-bad-soft: var(--bad-soft);
+  --color-easy: var(--easy);
+  --color-easy-soft: var(--easy-soft);
+  --color-medium: var(--medium);
+  --color-medium-soft: var(--medium-soft);
+  --color-hard: var(--hard);
+  --color-hard-soft: var(--hard-soft);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --theme-transition-duration: 550ms;
+
+  --background: #f5f6fa;
+  --foreground: #111827;
+  --foreground-2: #283244;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #4d7c0f;
+  --primary-foreground: #ffffff;
+  --secondary: #edf0f6;
+  --secondary-foreground: #111827;
+  --muted: #edf0f6;
+  --muted-foreground: #4b5565;
+  --accent: #edf0f6;
+  --accent-foreground: #111827;
+  --accent-soft: rgba(77, 124, 15, 0.12);
+  --accent-text: #3f6a0b;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: #dce1ea;
+  --input: #dce1ea;
+  --ring: #2563eb;
+  --code: #f3f5fa;
+  --code-foreground: #1f2937;
+  --bad: #e11d48;
+  --bad-text: #9f1239;
+  --bad-soft: #ffe4e6;
+  --easy: #115e59;
+  --easy-soft: #ccfbf1;
+  --medium: #92400e;
+  --medium-soft: #fef3c7;
+  --hard: #9f1239;
+  --hard-soft: #ffe4e6;
+}
+
+.dark {
+  --background: #0b0e14;
+  --foreground: #e7ebf3;
+  --foreground-2: #c9d0dd;
+  --card: #121722;
+  --card-foreground: #e7ebf3;
+  --popover: #121722;
+  --popover-foreground: #e7ebf3;
+  --primary: #b4f05a;
+  --primary-foreground: #0b0e14;
+  --secondary: #1b2232;
+  --secondary-foreground: #e7ebf3;
+  --muted: #1b2232;
+  --muted-foreground: #97a1b3;
+  --accent: #1b2232;
+  --accent-foreground: #e7ebf3;
+  --accent-soft: rgba(180, 240, 90, 0.12);
+  --accent-text: #b4f05a;
+  --destructive: #fb7185;
+  --destructive-foreground: #0b0e14;
+  --border: #252e40;
+  --input: #252e40;
+  --ring: #7aa2ff;
+  --code: #0b0f18;
+  --code-foreground: #d6deeb;
+  --bad: #fb7185;
+  --bad-text: #fda4af;
+  --bad-soft: rgba(251, 113, 133, 0.14);
+  --easy: #5eead4;
+  --easy-soft: rgba(94, 234, 212, 0.12);
+  --medium: #fbbf24;
+  --medium-soft: rgba(251, 191, 36, 0.12);
+  --hard: #fda4af;
+  --hard-soft: rgba(251, 113, 133, 0.14);
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input::placeholder {
+    color: var(--muted-foreground);
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/** web-vendor's legal-document PROSE string, as one class for server-rendered answer Markdown. */
+.answer-prose {
+  color: var(--foreground-2);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  & > * + * {
+    margin-top: 0.85rem;
+  }
+  & h3 {
+    margin-top: 1.4rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  & h4 {
+    margin-top: 1.1rem;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  & strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  & a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & ul,
+  & ol {
+    padding-left: 1.25rem;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.3rem;
+  }
+  & li::marker {
+    color: var(--muted-foreground);
+  }
+  & :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    padding: 0.1em 0.38em;
+    border-radius: 6px;
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  & blockquote {
+    border-left: 2px solid var(--border);
+    padding-left: 0.9rem;
+    color: var(--muted-foreground);
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  & th {
+    background: var(--muted);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+}
+
+/** rehype-pretty-code dual themes; the block background comes from --code, not from shiki. */
+[data-rehype-pretty-code-figure] code {
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+[data-rehype-pretty-code-figure] [data-line] {
+  padding: 0 18px;
+}
+[data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-light);
+}
+.dark [data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-dark);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: radialReveal var(--theme-transition-duration) cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes radialReveal {
+  from {
+    clip-path: circle(0% at 100% 0%);
+  }
+  to {
+    clip-path: circle(150% at 100% 0%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+[data-rehype-pretty-code-figure] {
+  margin: 0;
+}
+
+pre,
+code,
+kbd {
+  font-variant-ligatures: none;
+}

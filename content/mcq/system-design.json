@@ -1,0 +1,138 @@
+[
+  {
+    "id": "mcq-system-design-1",
+    "difficulty": "easy",
+    "q": "@company/ui is at 1.4.2. The shared Button renames its `label` prop to `text`, so existing callers break. Under semantic versioning, what is the next version?",
+    "options": ["1.4.3", "1.5.0", "2.0.0", "1.4.2-next"],
+    "answer": 2,
+    "explanation": "A breaking change bumps MAJOR and resets MINOR and PATCH. PATCH is for fixes and MINOR for backward-compatible features.",
+    "ref": "system-design-package-versioning"
+  },
+  {
+    "id": "mcq-system-design-2",
+    "difficulty": "easy",
+    "q": "Which markup lets a screen reader announce the toast “Profile updated successfully” without moving keyboard focus?",
+    "options": [
+      "<div aria-hidden=\"true\">…</div>",
+      "<div tabIndex={0}>…</div>",
+      "<div role=\"presentation\">…</div>",
+      "<div role=\"status\" aria-live=\"polite\">…</div>"
+    ],
+    "answer": 3,
+    "explanation": "A polite live region announces its content changes when the screen reader is idle, without stealing focus. `aria-hidden` would hide it from assistive technology entirely.",
+    "ref": "system-design-notification-system"
+  },
+  {
+    "id": "mcq-system-design-3",
+    "difficulty": "medium",
+    "q": "In the login flow design, where should auth tokens preferably live?",
+    "options": [
+      "In localStorage, so every tab can read them",
+      "In HttpOnly secure cookies",
+      "In a global JavaScript variable on window",
+      "In the URL query string after redirect"
+    ],
+    "answer": 1,
+    "explanation": "HttpOnly cookies cannot be read by JavaScript, so an XSS bug cannot steal the token. Sensitive tokens should stay out of localStorage where avoidable.",
+    "ref": "system-design-auth-flow"
+  },
+  {
+    "id": "mcq-system-design-4",
+    "difficulty": "medium",
+    "q": "A PermissionGuard hides the “Delete User” button from non-admins. Why is backend permission validation still required?",
+    "options": [
+      "Hiding UI is not real security: anyone can still call the delete API directly",
+      "PermissionGuard is stripped out of production builds",
+      "React components cannot return null, so the button still renders",
+      "The backend check makes the guard render faster"
+    ],
+    "answer": 0,
+    "explanation": "Frontend guards only improve UX. A user can bypass the UI with DevTools or a direct request, so the server must enforce the same permission.",
+    "ref": "system-design-role-based-access"
+  },
+  {
+    "id": "mcq-system-design-5",
+    "difficulty": "medium",
+    "q": "In a feature-based structure for a large React app, what belongs in `features/users/`?",
+    "options": [
+      "The users feature's own components, hooks, services, types and utils",
+      "Only the shared Button, Modal and Input used across the app",
+      "Every API client and interceptor for the whole app",
+      "Global CSS and design tokens"
+    ],
+    "answer": 0,
+    "explanation": "Each feature owns its components, hooks, services and types. Reusable code goes in `shared/`, the API client in `services/` and global styles in `styles/`.",
+    "ref": "system-design-enterprise-react-structure"
+  },
+  {
+    "id": "mcq-system-design-6",
+    "difficulty": "medium",
+    "q": "Which piece of an error-logging setup catches a component that throws while rendering and shows a fallback UI instead of a blank page?",
+    "options": [
+      "A window \"unhandledrejection\" listener",
+      "A class Error Boundary with getDerivedStateFromError",
+      "An Axios response interceptor",
+      "A try/catch inside useEffect"
+    ],
+    "answer": 1,
+    "explanation": "Error Boundaries catch errors thrown while rendering their child tree; `getDerivedStateFromError` switches to the fallback and `componentDidCatch` can log the error.",
+    "ref": "system-design-error-logging"
+  },
+  {
+    "id": "mcq-system-design-7",
+    "difficulty": "medium",
+    "q": "What happens to .layout in a browser that does not support CSS Grid?",
+    "code": ".layout {\n  display: block;\n}\n\n@supports (display: grid) {\n  .layout {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n  }\n}",
+    "options": [
+      "The whole stylesheet fails to parse and is dropped",
+      "Autoprefixer polyfills Grid at runtime",
+      "The .layout element is hidden",
+      "The @supports block is skipped and display: block stays"
+    ],
+    "answer": 3,
+    "explanation": "`@supports` applies its rules only when the condition is true, so unsupported browsers keep the earlier `display: block` fallback.",
+    "ref": "system-design-browser-compatibility"
+  },
+  {
+    "id": "mcq-system-design-8",
+    "difficulty": "hard",
+    "q": "When you separate state by type in a large app, what should own a product list fetched from the API?",
+    "options": [
+      "useState in the page component",
+      "React Hook Form",
+      "A server-state cache such as React Query, RTK Query or SWR",
+      "URL query params"
+    ],
+    "answer": 2,
+    "explanation": "Server data belongs in a server-state cache that handles fetching, caching and refetching. Redux/Zustand is for global UI or auth state, and useState for local UI state.",
+    "ref": "system-design-state-management"
+  },
+  {
+    "id": "mcq-system-design-9",
+    "difficulty": "hard",
+    "q": "In a micro frontend architecture, what is the shell app responsible for?",
+    "options": [
+      "The billing domain's business logic",
+      "Authentication, layout, navigation and shared dependencies",
+      "Replacing the shared design system with its own components",
+      "Bundling every remote app into a single deployment"
+    ],
+    "answer": 1,
+    "explanation": "The shell owns cross-cutting concerns while each remote app owns one business domain and deploys independently.",
+    "ref": "system-design-micro-frontends"
+  },
+  {
+    "id": "mcq-system-design-10",
+    "difficulty": "hard",
+    "q": "A product listing page renders thousands of products and scrolling becomes slow. Which optimization targets that directly?",
+    "options": [
+      "Virtualize the list (or paginate) so only visible items are rendered",
+      "Prefetch every product detail page on load",
+      "Move all filters into a single global context",
+      "Remove the skeleton loaders"
+    ],
+    "answer": 0,
+    "explanation": "Virtualization or pagination keeps the DOM small. Prefetching everything on load adds work instead of removing it.",
+    "ref": "system-design-product-listing-page"
+  }
+]

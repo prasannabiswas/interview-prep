@@ -1,0 +1,123 @@
+[
+  {
+    "id": "mcq-testing-1",
+    "difficulty": "easy",
+    "q": "A test renders LoginForm, types an email and password, clicks Login and expects “Welcome”, with the API mocked. What kind of test is this?",
+    "options": ["Unit test", "Integration test", "End-to-end test", "Snapshot test"],
+    "answer": 1,
+    "explanation": "It checks several parts working together (inputs, validation, API call, state updates) in the test environment. An E2E test would drive a real browser against the running app.",
+    "ref": "testing-integration-testing"
+  },
+  {
+    "id": "mcq-testing-2",
+    "difficulty": "easy",
+    "q": "Which tool provides the test runner, assertions, mocking and coverage?",
+    "options": ["Jest", "React Testing Library", "@testing-library/user-event", "MSW"],
+    "answer": 0,
+    "explanation": "Jest is the test framework. React Testing Library renders and queries components, user-event simulates interactions and MSW mocks the network.",
+    "ref": "testing-jest-vs-rtl"
+  },
+  {
+    "id": "mcq-testing-3",
+    "difficulty": "medium",
+    "q": "UserProfile shows “Loading…” first and renders “Surya” after the API call resolves. Which query waits for “Surya” to appear?",
+    "options": [
+      "screen.getByText(\"Surya\")",
+      "screen.queryByText(\"Surya\")",
+      "await screen.findByText(\"Surya\")",
+      "screen.getAllByText(\"Surya\")"
+    ],
+    "answer": 2,
+    "explanation": "`findBy` queries return a promise that retries until the element appears or times out. `getBy`, `queryBy` and `getAllBy` check the DOM once, immediately.",
+    "ref": "testing-async-code"
+  },
+  {
+    "id": "mcq-testing-4",
+    "difficulty": "hard",
+    "q": "What is the current way to test a custom hook such as useCounter?",
+    "options": [
+      "Call useCounter() directly inside the test body",
+      "Install @testing-library/react-hooks and use its renderHook",
+      "Render it with react-test-renderer and read component.state",
+      "Use renderHook from @testing-library/react and wrap state updates in act()"
+    ],
+    "answer": 3,
+    "explanation": "`renderHook` now ships in `@testing-library/react`, replacing the deprecated react-hooks package. Hooks can't be called outside a component, and `act` flushes the state update before you assert.",
+    "ref": "testing-hooks"
+  },
+  {
+    "id": "mcq-testing-5",
+    "difficulty": "medium",
+    "q": "With user-event v14, why can this test fail even though Counter works?",
+    "code": "test(\"increments count on button click\", async () => {\n  render(<Counter />);\n\n  userEvent.click(screen.getByRole(\"button\", { name: /increment/i }));\n\n  expect(screen.getByText(\"Count: 1\")).toBeInTheDocument();\n});",
+    "options": [
+      "getByRole cannot find a button by its accessible name",
+      "userEvent.click returns a promise that is not awaited, so the assertion can run before the click",
+      "Counter must be wrapped in act() before it is rendered",
+      "toBeInTheDocument only works with findBy queries"
+    ],
+    "answer": 1,
+    "explanation": "Every user-event v14 API is async. Without `await`, the expectation runs before the click and state update have happened.",
+    "ref": "testing-user-interactions"
+  },
+  {
+    "id": "mcq-testing-6",
+    "difficulty": "hard",
+    "q": "Which MSW request handler uses the current (v2) API?",
+    "options": [
+      "rest.get(\"/api/users\", (req, res, ctx) => res(ctx.json(users)))",
+      "jest.fn(\"/api/users\", () => users)",
+      "http.get(\"/api/users\", () => HttpResponse.json(users))",
+      "fetch.mock(\"/api/users\", users)"
+    ],
+    "answer": 2,
+    "explanation": "MSW v2 replaced `rest` and the `(req, res, ctx)` resolver with `http` and `HttpResponse`. MSW intercepts at the network level, so components keep calling the real fetch.",
+    "ref": "testing-mock-api-calls"
+  },
+  {
+    "id": "mcq-testing-7",
+    "difficulty": "easy",
+    "q": "Your form tests cover the success path but never the error path. Which coverage metric points this out most directly?",
+    "options": ["Branch coverage", "Function coverage", "Snapshot coverage", "Test count"],
+    "answer": 0,
+    "explanation": "Branch coverage tracks whether each side of a condition ran, so the untested error branch shows up as uncovered.",
+    "ref": "testing-code-coverage"
+  },
+  {
+    "id": "mcq-testing-8",
+    "difficulty": "medium",
+    "q": "Where is snapshot testing a poor fit?",
+    "options": [
+      "A small, stable icon component",
+      "Spotting an unexpected change in presentational markup",
+      "Verifying a complex multi-step form flow",
+      "A stable presentational card component"
+    ],
+    "answer": 2,
+    "explanation": "Snapshots only compare rendered output, so they say nothing about behavior. A form flow needs interaction tests with real assertions.",
+    "ref": "testing-snapshot-testing"
+  },
+  {
+    "id": "mcq-testing-9",
+    "difficulty": "medium",
+    "q": "A modal opens when a button is clicked. Which assertion tests user-visible behavior rather than an implementation detail?",
+    "options": [
+      "expect(component.state.isOpen).toBe(true)",
+      "expect(setIsOpen).toHaveBeenCalledWith(true)",
+      "expect(useState).toHaveBeenCalled()",
+      "expect(screen.getByText(\"Modal content\")).toBeInTheDocument()"
+    ],
+    "answer": 3,
+    "explanation": "Checking what appears on screen survives refactors. Asserting on internal state or setters ties the test to implementation details.",
+    "ref": "testing-what-not-to-unit-test"
+  },
+  {
+    "id": "mcq-testing-10",
+    "difficulty": "medium",
+    "q": "A team needs E2E tests on Chromium, Firefox and WebKit (Safari's engine), including a flow that opens a second tab. Which tool fits best?",
+    "options": ["Cypress", "Jest with jsdom", "React Testing Library", "Playwright"],
+    "answer": 3,
+    "explanation": "Playwright drives Chromium, Firefox and WebKit and supports multiple pages and tabs. Cypress runs a single tab, and Jest/RTL do not run a real browser.",
+    "ref": "testing-cypress-vs-playwright"
+  }
+]

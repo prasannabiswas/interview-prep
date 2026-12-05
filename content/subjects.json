@@ -1,0 +1,18 @@
+[
+  {"id": "javascript", "name": "JavaScript", "abbr": "JS", "blurb": "Core language behaviour: scope, closures, this, prototypes and the async runtime model interviewers love to probe."},
+  {"id": "react", "name": "React", "abbr": "Re", "blurb": "Components, hooks, rendering internals and the patterns that keep React apps fast and correct."},
+  {"id": "nextjs", "name": "Next.js", "abbr": "Nx", "blurb": "Rendering strategies, routing, Server and Client Components, hydration and data fetching in the App Router."},
+  {"id": "html", "name": "HTML", "abbr": "HT", "blurb": "Semantic markup, accessibility, forms, storage, scripts and the HTML that helps SEO."},
+  {"id": "css", "name": "CSS", "abbr": "CS", "blurb": "Box model, positioning, Flexbox and Grid, specificity, responsive layouts and CSS performance."},
+  {"id": "performance", "name": "Performance", "abbr": "Pf", "blurb": "Page speed, Core Web Vitals, bundle size, lazy loading, caching and finding bottlenecks."},
+  {"id": "browser", "name": "Browser & Security", "abbr": "Br", "blurb": "How browsers render and cache, CORS, tokens and auth flows, service workers and front-end security."},
+  {"id": "system-design", "name": "System Design", "abbr": "SD", "blurb": "Front-end architecture questions: component libraries, dashboards, auth, access control and scale."},
+  {"id": "testing", "name": "Testing", "abbr": "Te", "blurb": "Unit, integration and end-to-end testing with Jest, React Testing Library, Cypress and Playwright."},
+  {"id": "coding", "name": "DSA & Coding", "abbr": "DS", "blurb": "Hands-on problems with TypeScript solutions and C++ versions: strings, arrays, utilities and small components."},
+  {"id": "java", "name": "Java", "abbr": "Jv", "blurb": "Core Java and OOP, collections, concurrency, the JVM and garbage collection, modern Java 8–21 and Spring Boot essentials.", "extra": true},
+  {"id": "node", "name": "Node.js", "abbr": "Nd", "blurb": "The runtime behind your backend (Node 22/24 LTS): event loop phases, libuv, streams, workers and clustering, modules, error handling, security and scaling.", "extra": true},
+  {"id": "nestjs", "name": "NestJS", "abbr": "Ns", "blurb": "Structured Node.js backends with NestJS 11 (v12 changes noted): modules and DI, the request lifecycle, validation, auth, data access, testing and microservices.", "extra": true},
+  {"id": "langchain", "name": "LangChain", "abbr": "LC", "blurb": "Building LLM apps with LangChain: LCEL chains, prompts and structured output, RAG, tools, agents on LangGraph, memory and LangSmith.", "extra": true},
+  {"id": "transformers", "name": "Transformers", "abbr": "Tf", "blurb": "How transformer models work, from attention and positional encodings to tokenisation, fine-tuning with LoRA and serving with Hugging Face.", "extra": true},
+  {"id": "hr", "name": "HR & Behavioural", "abbr": "HR", "blurb": "Templates for the HR round: your story, your project, conflicts, deadlines, salary and the five-year plan."}
+]

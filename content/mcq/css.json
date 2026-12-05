@@ -1,0 +1,96 @@
+[
+  {
+    "id": "mcq-css-1",
+    "difficulty": "medium",
+    "q": "With the default box-sizing, how wide is .card from border edge to border edge (margin not included)?",
+    "code": ".card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid black;\n  margin: 16px;\n}",
+    "options": ["300px", "340px", "344px", "376px"],
+    "answer": 2,
+    "explanation": "The default is `content-box`, so padding and border are added to the width: 300 + 2 × 20 + 2 × 2 = 344px. With `border-box` it would stay 300px.",
+    "ref": "css-box-model"
+  },
+  {
+    "id": "mcq-css-2",
+    "difficulty": "hard",
+    "q": "What colour is the text?",
+    "code": "p { color: blue !important; }\n#title { color: red; }\n\n<p id=\"title\" style=\"color: purple\">Hello</p>",
+    "options": ["Blue, because !important beats even inline styles", "Red, because an ID beats an element selector", "Purple, because inline styles always win", "Black, because the conflicting rules cancel out"],
+    "answer": 0,
+    "explanation": "Without `!important`, the inline style would win over the ID. An `!important` declaration overrides normal declarations, including inline styles.",
+    "ref": "css-specificity"
+  },
+  {
+    "id": "mcq-css-3",
+    "difficulty": "medium",
+    "q": "What font sizes do .a and .b get?",
+    "code": "html { font-size: 16px; }\n.parent { font-size: 20px; }\n.a { font-size: 2em; }\n.b { font-size: 2rem; }\n\n<div class=\"parent\">\n  <p class=\"a\">A</p>\n  <p class=\"b\">B</p>\n</div>",
+    "options": ["32px and 32px", "40px and 32px", "32px and 40px", "40px and 40px"],
+    "answer": 1,
+    "explanation": "`em` in `font-size` is relative to the parent (20px × 2 = 40px). `rem` is relative to the root (16px × 2 = 32px).",
+    "ref": "css-units"
+  },
+  {
+    "id": "mcq-css-4",
+    "difficulty": "medium",
+    "q": "A header has position: sticky and z-index: 100, but it scrolls away like a normal element. What is the most likely cause?",
+    "options": ["It has a background colour", "Its z-index is too low", "It uses a header element instead of a div", "No top value is set"],
+    "answer": 3,
+    "explanation": "Sticky needs a threshold such as `top: 0` to know where to stick. Background and `z-index` only affect how it looks once it sticks.",
+    "ref": "css-sticky-header"
+  },
+  {
+    "id": "mcq-css-5",
+    "difficulty": "easy",
+    "q": "An element with position: absolute is positioned relative to what?",
+    "options": ["The viewport, always", "Its nearest positioned ancestor", "Its own original position in the normal flow", "Its previous sibling"],
+    "answer": 1,
+    "explanation": "Absolute elements leave the normal flow and position against the nearest ancestor that has a non-static position. Moving from the original position is `relative`; the viewport is `fixed`.",
+    "ref": "css-positioning"
+  },
+  {
+    "id": "mcq-css-6",
+    "difficulty": "easy",
+    "q": "Which layout fits a product listing arranged in rows and columns?",
+    "options": ["CSS Grid", "Flexbox with flex-direction: column", "position: absolute on each card", "display: inline on each card"],
+    "answer": 0,
+    "explanation": "Grid is built for two-dimensional layouts with rows and columns together. Flexbox handles one dimension at a time.",
+    "ref": "css-flexbox-vs-grid"
+  },
+  {
+    "id": "mcq-css-7",
+    "difficulty": "medium",
+    "q": "Which pair of properties is the most efficient to animate?",
+    "options": ["width and height", "top and left", "transform and opacity", "margin and padding"],
+    "answer": 2,
+    "explanation": "`transform` and `opacity` can be animated without recalculating layout. Animating size or position properties forces the browser to redo layout on every frame.",
+    "ref": "css-performance"
+  },
+  {
+    "id": "mcq-css-8",
+    "difficulty": "hard",
+    "q": "This z-index has no effect. The badge is a plain block inside a normal div. Why?",
+    "code": ".badge {\n  z-index: 10;\n}",
+    "options": ["z-index only works with values of 100 or more", "z-index needs display: block set explicitly", "z-index is ignored on elements without a background", "It is position: static and not a flex or grid item"],
+    "answer": 3,
+    "explanation": "`z-index` applies to positioned elements and to flex or grid items. A static block in normal flow ignores it.",
+    "ref": "css-z-index"
+  },
+  {
+    "id": "mcq-css-9",
+    "difficulty": "medium",
+    "q": "What is critical CSS?",
+    "options": ["Every rule marked !important", "The minimum CSS needed to render the above-the-fold content", "CSS that only loads after the page becomes interactive", "A minified copy of the full stylesheet"],
+    "answer": 1,
+    "explanation": "Critical CSS covers only what the first screen needs, so the browser can paint it without waiting for the full stylesheet. The rest loads later.",
+    "ref": "css-critical-css"
+  },
+  {
+    "id": "mcq-css-10",
+    "difficulty": "easy",
+    "q": "Which selector uses a pseudo-element?",
+    "options": ["a:hover", "li:nth-child(odd)", "p::first-letter", "input:focus"],
+    "answer": 2,
+    "explanation": "Pseudo-elements style a part of an element and use a double colon, like `::first-letter`. The others are pseudo-classes, which match a state or position.",
+    "ref": "css-pseudo-elements"
+  }
+]

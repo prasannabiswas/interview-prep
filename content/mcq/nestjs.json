@@ -1,0 +1,141 @@
+[
+  {
+    "id": "mcq-nestjs-1",
+    "difficulty": "easy",
+    "q": "What is the default scope of a provider decorated with `@Injectable()`?",
+    "options": [
+      "A new instance for every incoming request",
+      "A new instance for every consumer that injects it",
+      "One shared instance for the whole application",
+      "One instance for every module that imports its module"
+    ],
+    "answer": 2,
+    "explanation": "The default scope is singleton: Nest creates the instance once at startup and injects the same object everywhere. `Scope.REQUEST` and `Scope.TRANSIENT` must be opted into.",
+    "ref": "nestjs-provider-scopes"
+  },
+  {
+    "id": "mcq-nestjs-2",
+    "difficulty": "medium",
+    "q": "In which order does a successful HTTP request pass through these layers?",
+    "options": [
+      "Middleware → guards → interceptors (before) → pipes → handler → interceptors (after)",
+      "Middleware → pipes → guards → interceptors (before) → handler → interceptors (after)",
+      "Guards → middleware → interceptors (before) → pipes → handler → interceptors (after)",
+      "Middleware → interceptors (before) → guards → pipes → handler → interceptors (after)"
+    ],
+    "answer": 0,
+    "explanation": "Guards run after all middleware but before any interceptor or pipe, and pipes run just before the handler. Exception filters only come into play if something throws.",
+    "ref": "nestjs-request-lifecycle"
+  },
+  {
+    "id": "mcq-nestjs-3",
+    "difficulty": "medium",
+    "q": "With `new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })`, what happens when the body contains a property that has no validation decorator on the DTO?",
+    "options": [
+      "The property is silently stripped and the request continues",
+      "The property is kept and passed to the handler",
+      "The pipe logs a warning and the request continues",
+      "The request is rejected with 400 Bad Request"
+    ],
+    "answer": 3,
+    "explanation": "`whitelist` on its own strips unknown properties; adding `forbidNonWhitelisted` turns them into a validation error, so the client gets a 400 naming the property.",
+    "ref": "nestjs-validation-pipe"
+  },
+  {
+    "id": "mcq-nestjs-4",
+    "difficulty": "easy",
+    "q": "A guard's `canActivate()` returns `false`. What does the client receive by default?",
+    "options": ["401 Unauthorized", "403 Forbidden", "404 Not Found", "500 Internal Server Error"],
+    "answer": 1,
+    "explanation": "Nest throws `ForbiddenException` when a guard returns `false`. Throw `UnauthorizedException` yourself when you want a 401 instead.",
+    "ref": "nestjs-rbac-roles-guard"
+  },
+  {
+    "id": "mcq-nestjs-5",
+    "difficulty": "hard",
+    "q": "What scope do `ReportsService` and `ReportsController` end up with?",
+    "code": "@Injectable({ scope: Scope.REQUEST })\nexport class TenantContext {}\n\n@Injectable()\nexport class ReportsService {\n  constructor(private readonly tenant: TenantContext) {}\n}\n\n@Controller('reports')\nexport class ReportsController {\n  constructor(private readonly reports: ReportsService) {}\n}",
+    "options": [
+      "Both stay singletons; only `TenantContext` is created per request",
+      "`ReportsService` becomes request-scoped, but the controller stays a singleton",
+      "Both become request-scoped",
+      "Nest throws at startup because a singleton can't inject a request-scoped provider"
+    ],
+    "answer": 2,
+    "explanation": "Request scope bubbles up the injection chain: anything that depends on a request-scoped provider becomes request-scoped too, so both are re-created on every request.",
+    "ref": "nestjs-provider-scopes"
+  },
+  {
+    "id": "mcq-nestjs-6",
+    "difficulty": "medium",
+    "q": "What does this provider definition do?",
+    "code": "{ provide: 'LegacyLogger', useExisting: AppLogger }",
+    "options": [
+      "Makes the `'LegacyLogger'` token resolve to the same instance as `AppLogger`",
+      "Creates a second, separate `AppLogger` instance under `'LegacyLogger'`",
+      "Registers `AppLogger` only if no `'LegacyLogger'` provider exists",
+      "Copies `AppLogger`'s methods onto a plain object"
+    ],
+    "answer": 0,
+    "explanation": "`useExisting` creates an alias, so both tokens point to the same provider and, with the default singleton scope, the same instance. `useClass: AppLogger` would create a separate instance.",
+    "ref": "nestjs-custom-providers"
+  },
+  {
+    "id": "mcq-nestjs-7",
+    "difficulty": "hard",
+    "q": "The inventory service never receives the `reserve` message. Why?",
+    "code": "@Injectable()\nexport class OrdersService {\n  constructor(@Inject('INVENTORY') private readonly client: ClientProxy) {}\n\n  reserve(orderId: string) {\n    this.client.send({ cmd: 'reserve' }, { orderId });\n  }\n}",
+    "options": [
+      "`send()` only works with an `@EventPattern` handler on the consumer",
+      "Message patterns must be strings, not objects",
+      "The client must call `connect()` before every `send()`",
+      "`send()` returns a cold Observable, and nothing is sent until it is subscribed to"
+    ],
+    "answer": 3,
+    "explanation": "`send()` is lazy: the message goes out only when you subscribe, for example with `await firstValueFrom(...)`. `emit()` returns a hot Observable and dispatches immediately.",
+    "ref": "nestjs-microservices"
+  },
+  {
+    "id": "mcq-nestjs-8",
+    "difficulty": "medium",
+    "q": "A route has `@UseFilters(OrderExceptionFilter)`, which is decorated with `@Catch(OrderError)`, and a global catch-all filter is also registered. The handler throws `OrderError`. Which filters run?",
+    "options": [
+      "The global filter first, then `OrderExceptionFilter`",
+      "Only `OrderExceptionFilter`",
+      "`OrderExceptionFilter`, then the global filter",
+      "Only the global filter, because global filters take precedence"
+    ],
+    "answer": 1,
+    "explanation": "Filters are checked route first, then controller, then global, and the first matching filter handles the exception; it is never passed on to another filter.",
+    "ref": "nestjs-exception-filters"
+  },
+  {
+    "id": "mcq-nestjs-9",
+    "difficulty": "medium",
+    "q": "In a Kubernetes pod, a provider's `onModuleDestroy()` never runs when the pod is stopped. What is the most likely cause?",
+    "options": [
+      "`app.enableShutdownHooks()` was not called in `main.ts`",
+      "The provider doesn't also implement `OnModuleInit`",
+      "Lifecycle hooks only run for request-scoped providers",
+      "`onModuleDestroy()` only runs when the process crashes"
+    ],
+    "answer": 0,
+    "explanation": "Shutdown hooks are off by default, so without `enableShutdownHooks()` Nest doesn't listen for `SIGTERM` and Node exits without calling them. They also run on an explicit `app.close()`.",
+    "ref": "nestjs-lifecycle-graceful-shutdown"
+  },
+  {
+    "id": "mcq-nestjs-10",
+    "difficulty": "medium",
+    "q": "With `MAINTENANCE=true`, what happens to the route handler this interceptor wraps?",
+    "code": "@Injectable()\nexport class MaintenanceInterceptor implements NestInterceptor {\n  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {\n    if (process.env.MAINTENANCE === 'true') {\n      return of({ message: 'Down for maintenance' });\n    }\n    return next.handle();\n  }\n}",
+    "options": [
+      "It runs, and its result is replaced by the maintenance message",
+      "It runs, and both results are merged into one response",
+      "It never runs; the client gets the maintenance message",
+      "Nest throws because `next.handle()` must always be called"
+    ],
+    "answer": 2,
+    "explanation": "The handler is only invoked through `next.handle()`, so returning a different Observable short-circuits the request. Caching interceptors serve cache hits the same way.",
+    "ref": "nestjs-interceptors"
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "mcq-html-1",
+    "difficulty": "easy",
+    "q": "Which element holds the primary content of a page and should usually appear only once?",
+    "options": ["<section>", "<article>", "<div>", "<main>"],
+    "answer": 3,
+    "explanation": "`main` contains the page's primary content. `section` groups related content, `article` is independent content and `div` has no semantic meaning.",
+    "ref": "html-div-section-article-main"
+  },
+  {
+    "id": "mcq-html-2",
+    "difficulty": "hard",
+    "q": "b.js finishes downloading before a.js. In what order do they run?",
+    "code": "<script src=\"a.js\" async></script>\n<script src=\"b.js\" async></script>",
+    "options": ["a.js first, because async preserves document order", "b.js first, as soon as it is ready", "Neither runs until HTML parsing has finished", "Both run together once a.js has downloaded"],
+    "answer": 1,
+    "explanation": "An `async` script executes as soon as it has downloaded, so order is not guaranteed. Use `defer` when order matters: it runs after parsing, in document order.",
+    "ref": "html-script-async-defer"
+  },
+  {
+    "id": "mcq-html-3",
+    "difficulty": "hard",
+    "q": "You need storage that is sent to the server with requests but cannot be read by JavaScript. Which fits?",
+    "options": ["localStorage", "sessionStorage", "A cookie with the HttpOnly flag", "A cookie written with document.cookie"],
+    "answer": 2,
+    "explanation": "Cookies are sent with requests, and the `HttpOnly` flag hides them from JavaScript. `localStorage`, `sessionStorage` and cookies set through `document.cookie` are all readable by scripts.",
+    "ref": "html-localstorage-sessionstorage-cookies"
+  },
+  {
+    "id": "mcq-html-4",
+    "difficulty": "medium",
+    "q": "Which statement about localStorage is correct?",
+    "options": ["It has no automatic expiry, but it can still be cleared", "It is cleared when the tab closes", "It is sent to the server with every request", "It is a safe place to store passwords and tokens"],
+    "answer": 0,
+    "explanation": "`localStorage` survives closing and reopening the browser and never expires on its own, but code, the user or the browser can clear it. Sensitive data does not belong there.",
+    "ref": "html-localstorage"
+  },
+  {
+    "id": "mcq-html-5",
+    "difficulty": "medium",
+    "q": "Which username passes this validation?",
+    "code": "<input type=\"text\" name=\"username\" pattern=\"[A-Za-z0-9]{4,10}\" required>",
+    "options": ["abc", "dev2026", "user_01", "averylongusername"],
+    "answer": 1,
+    "explanation": "The pattern allows only letters and numbers, 4 to 10 characters, and must match the whole value. `abc` is too short, `user_01` has an underscore and the last one is too long.",
+    "ref": "html-input-validation"
+  },
+  {
+    "id": "mcq-html-6",
+    "difficulty": "medium",
+    "q": "Which is the most accessible icon-only close button?",
+    "options": ["<div onclick=\"closeModal()\">X</div>", "<button>X</button>", "<span class=\"close\">X</span>", "<button aria-label=\"Close modal\">X</button>"],
+    "answer": 3,
+    "explanation": "A native `button` works with the keyboard, and `aria-label` tells screen readers what the X does. A screen reader would only announce \"X\" for the plain button.",
+    "ref": "html-aria-attributes"
+  },
+  {
+    "id": "mcq-html-7",
+    "difficulty": "easy",
+    "q": "Which of these is an accessibility best practice?",
+    "options": ["Connect each input to a label using for and id", "Remove the focus outline on every element", "Add ARIA attributes to every element", "Choose heading levels by the font size you want"],
+    "answer": 0,
+    "explanation": "A connected label lets screen readers announce the field. Focus outlines should not be removed blindly, ARIA is only for when native HTML is not enough, and headings are not for font size.",
+    "ref": "html-accessibility"
+  },
+  {
+    "id": "mcq-html-8",
+    "difficulty": "medium",
+    "q": "A page sums 100,000,000 numbers in a loop on the main thread. What happens, and what is the fix?",
+    "options": ["Nothing; the browser stays responsive", "The script downloads slowly; add async to it", "The UI freezes until the loop ends; move it into a Web Worker", "The browser moves it to a background thread automatically"],
+    "answer": 2,
+    "explanation": "Heavy work on the main thread blocks the UI. A Web Worker runs it on a background thread and posts the result back with `postMessage`.",
+    "ref": "html-web-workers"
+  },
+  {
+    "id": "mcq-html-9",
+    "difficulty": "medium",
+    "q": "Which tag tells search engines the preferred URL for a page?",
+    "options": ["<meta name=\"description\" content=\"...\">", "<link rel=\"canonical\" href=\"...\">", "<meta property=\"og:title\" content=\"...\">", "<meta name=\"viewport\" content=\"...\">"],
+    "answer": 1,
+    "explanation": "The canonical link names the preferred URL. The description summarises the page, Open Graph tags control social previews and viewport controls mobile scaling.",
+    "ref": "html-seo"
+  },
+  {
+    "id": "mcq-html-10",
+    "difficulty": "easy",
+    "q": "Which meta tag makes a page responsive on mobile?",
+    "options": ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", "<meta charset=\"UTF-8\">", "<meta name=\"description\" content=\"...\">", "<meta property=\"og:image\" content=\"...\">"],
+    "answer": 0,
+    "explanation": "The viewport tag makes the page use the device width instead of a zoomed-out desktop width. `charset` sets character encoding and `description` helps search engines.",
+    "ref": "html-meta-tags"
+  }
+]

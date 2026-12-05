@@ -1,0 +1,122 @@
+[
+  {
+    "id": "mcq-transformers-1",
+    "difficulty": "medium",
+    "q": "In scaled dot-product attention, why are the scores divided by √d_k before the softmax?",
+    "options": [
+      "To make each row of attention weights sum to 1",
+      "To keep the dot products at roughly unit variance so the softmax doesn't saturate",
+      "To reduce the number of FLOPs in the Q·Kᵀ multiplication",
+      "To encode the position of each token"
+    ],
+    "answer": 1,
+    "explanation": "With unit-variance components, a dot product over d_k dimensions has variance d_k; dividing by √d_k brings it back to about 1 so softmax keeps useful gradients. The softmax itself is what makes rows sum to 1.",
+    "ref": "transformers-scaling-by-sqrt-dk"
+  },
+  {
+    "id": "mcq-transformers-2",
+    "difficulty": "easy",
+    "q": "Which of these models is encoder-only?",
+    "options": ["BERT", "GPT-2", "T5", "Llama 3"],
+    "answer": 0,
+    "explanation": "BERT uses bidirectional self-attention trained with masked language modelling and has no decoder. GPT-2 and Llama 3 are decoder-only, and T5 is encoder-decoder.",
+    "ref": "transformers-encoder-vs-decoder-models"
+  },
+  {
+    "id": "mcq-transformers-3",
+    "difficulty": "easy",
+    "q": "In standard self-attention, how does the size of the attention score matrix grow with sequence length n?",
+    "options": ["Linearly in n", "Logarithmically in n", "Quadratically in n", "It doesn't depend on n"],
+    "answer": 2,
+    "explanation": "Every token is scored against every other token, so each head builds an n × n matrix and compute is O(n²·d). FlashAttention avoids storing it, but the FLOPs stay quadratic.",
+    "ref": "transformers-long-context-attention"
+  },
+  {
+    "id": "mcq-transformers-4",
+    "difficulty": "medium",
+    "q": "What does the KV cache store during autoregressive generation?",
+    "options": [
+      "The logits of every previously generated token",
+      "The query vectors of all previous tokens",
+      "A compressed copy of the model weights",
+      "The key and value vectors of previous tokens, for every layer"
+    ],
+    "answer": 3,
+    "explanation": "Past keys and values never change, so they are cached per layer and each step only computes K and V for the new token. Past queries are never needed again.",
+    "ref": "transformers-kv-cache"
+  },
+  {
+    "id": "mcq-transformers-5",
+    "difficulty": "medium",
+    "q": "With top_p = 0.9, which tokens can be sampled at a step?",
+    "options": [
+      "The smallest set of most likely tokens whose probabilities add up to at least 0.9",
+      "Only tokens whose own probability is at least 0.9",
+      "The 90 most likely tokens",
+      "Any token, with every probability multiplied by 0.9"
+    ],
+    "answer": 0,
+    "explanation": "Nucleus (top-p) sampling keeps the most likely tokens until their cumulative probability reaches p, renormalises and samples. The candidate set grows when the model is unsure and shrinks when it is confident.",
+    "ref": "transformers-decoding-strategies"
+  },
+  {
+    "id": "mcq-transformers-6",
+    "difficulty": "hard",
+    "q": "LoRA with rank r = 8 is applied to one 4096 × 4096 projection matrix. How many trainable parameters does that adapter add?",
+    "options": ["32,768", "65,536", "131,072", "16,777,216"],
+    "answer": 1,
+    "explanation": "LoRA trains B (4096 × 8) and A (8 × 4096), so r × (d + k) = 8 × 8192 = 65,536, about 0.4% of the 16.8M weights in the full matrix.",
+    "ref": "transformers-lora-and-qlora"
+  },
+  {
+    "id": "mcq-transformers-7",
+    "difficulty": "medium",
+    "q": "You batch prompts of different lengths into generate() for a decoder-only model. How should the tokenizer pad them?",
+    "options": [
+      "On the right, so generation starts straight after each prompt",
+      "Not at all, because generate() accepts ragged batches",
+      "On the left, so every row ends with a real token to continue from",
+      "Either side, because the attention mask makes them equivalent"
+    ],
+    "answer": 2,
+    "explanation": "A decoder continues from the last position of each row, and with right padding that position is a pad token. Hugging Face's docs recommend padding_side=\"left\" for batched generation.",
+    "ref": "transformers-causal-and-padding-masks"
+  },
+  {
+    "id": "mcq-transformers-8",
+    "difficulty": "easy",
+    "q": "What is BERT's main pretraining objective?",
+    "options": [
+      "Predicting the next token from the tokens before it",
+      "Reconstructing corrupted spans with a separate decoder",
+      "Contrastive learning on pairs of similar sentences",
+      "Recovering about 15% of input tokens that were masked, using context on both sides"
+    ],
+    "answer": 3,
+    "explanation": "BERT is trained with masked language modelling (plus next-sentence prediction in the original paper). Next-token prediction is GPT's objective and span corruption is T5's.",
+    "ref": "transformers-pretraining-objectives"
+  },
+  {
+    "id": "mcq-transformers-9",
+    "difficulty": "hard",
+    "q": "Compared with RLHF using PPO, what does DPO remove?",
+    "options": [
+      "The need for human preference data",
+      "The separately trained reward model and the reinforcement-learning sampling loop",
+      "The frozen reference model",
+      "The supervised fine-tuning stage that usually comes first"
+    ],
+    "answer": 1,
+    "explanation": "DPO optimises the policy directly on (chosen, rejected) pairs with a classification-style loss. It still needs preference data and a frozen reference model, and it usually starts from an SFT model.",
+    "ref": "transformers-instruction-tuning-rlhf-dpo"
+  },
+  {
+    "id": "mcq-transformers-10",
+    "difficulty": "medium",
+    "q": "A 13B-parameter model is loaded with 4-bit weights. Roughly how much memory do the weights need?",
+    "options": ["About 26 GB", "About 13 GB", "About 6.5–8 GB", "About 1.6 GB"],
+    "answer": 2,
+    "explanation": "Four bits is half a byte per parameter, so 13B × 0.5 bytes ≈ 6.5 GB, plus some overhead for scales and unquantised layers. 26 GB is FP16 and 13 GB is 8-bit.",
+    "ref": "transformers-quantisation"
+  }
+]
