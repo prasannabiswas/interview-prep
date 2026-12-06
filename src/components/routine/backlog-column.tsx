@@ -1,11 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Clock } from 'lucide-react';
 import { DURATIONS, customSubjectId, customSubjectName, formatDuration } from '@/lib/routine';
 import { type RoutineBlock, addBlock, addCustomSubject, removeBlock, removeCustomSubject } from '@/lib/routine-store';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { BlockCard } from './block-card';
 import type { RoutineSubject, SubjectInfo } from './subject-tones';
 import type { BoardDnd } from './use-board-dnd';
@@ -19,14 +31,17 @@ type BacklogColumnProps = {
 };
 
 const NEW_SUBJECT = '+new';
-const label = 'flex flex-col gap-1 text-[12.5px] font-semibold text-muted-foreground';
-const field = 'h-10 min-w-0 rounded-[9px] border bg-card px-3 text-sm font-normal text-foreground';
+const field = 'flex min-w-0 flex-col gap-1.5';
+const label = 'text-[12.5px] font-semibold text-muted-foreground';
+const menu = 'max-h-[min(18rem,var(--radix-select-content-available-height))]';
 
 export function BacklogColumn({ blocks, subjects, custom, subjectOf, dnd }: BacklogColumnProps) {
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState(subjects[0]?.id ?? '');
   const [newName, setNewName] = useState('');
   const [mins, setMins] = useState(45);
+  const id = useId();
+  const newSubjectRef = useRef<HTMLInputElement>(null);
   const total = blocks.reduce((sum, b) => sum + b.mins, 0);
   const addingSubject = subject === NEW_SUBJECT;
   const customName = customSubjectName(subject);
@@ -78,56 +93,87 @@ export function BacklogColumn({ blocks, subjects, custom, subjectOf, dnd }: Back
         }}
         className="flex flex-col gap-2 rounded-xl bg-secondary p-3"
       >
-        <label className={label}>
-          New study block
-          <input
-            type="text"
+        <div className={field}>
+          <Label htmlFor={`${id}-title`} className={label}>
+            New study block
+          </Label>
+          <Input
+            id={`${id}-title`}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="e.g. Revise React hooks"
-            className={field}
           />
-        </label>
+        </div>
         <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
-          <label className={label}>
-            Subject
-            <select value={subject} onChange={(event) => setSubject(event.target.value)} className={cn(field, 'px-2')}>
-              <optgroup label="BisDeck subjects">
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </optgroup>
-              {custom.length ? (
-                <optgroup label="Your subjects">
-                  {custom.map((s) => (
-                    <option key={s.id} value={s.id}>
+          <div className={field}>
+            <Label htmlFor={`${id}-subject`} className={label}>
+              Subject
+            </Label>
+            <Select value={subject} onValueChange={setSubject}>
+              <SelectTrigger id={`${id}-subject`} className="px-2.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent
+                className={menu}
+                onCloseAutoFocus={(event) => {
+                  if (!addingSubject) return;
+                  event.preventDefault();
+                  newSubjectRef.current?.focus();
+                }}
+              >
+                <SelectGroup>
+                  <SelectLabel>BisDeck subjects</SelectLabel>
+                  {subjects.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
                       {s.name}
-                    </option>
+                    </SelectItem>
                   ))}
-                </optgroup>
-              ) : null}
-              <option value={NEW_SUBJECT}>+ New subject…</option>
-            </select>
-          </label>
-          <label className={label}>
-            Duration
-            <select value={mins} onChange={(event) => setMins(Number(event.target.value))} className={cn(field, 'px-2')}>
-              {DURATIONS.map((d) => (
-                <option key={d} value={d}>
-                  {formatDuration(d)}
-                </option>
-              ))}
-            </select>
-          </label>
+                </SelectGroup>
+                {custom.length ? (
+                  <>
+                    <SelectSeparator />
+                    <SelectGroup>
+                      <SelectLabel>Your subjects</SelectLabel>
+                      {custom.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </>
+                ) : null}
+                <SelectSeparator />
+                <SelectItem value={NEW_SUBJECT}>+ New subject…</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className={field}>
+            <Label htmlFor={`${id}-mins`} className={label}>
+              Duration
+            </Label>
+            <Select value={String(mins)} onValueChange={(value) => setMins(Number(value))}>
+              <SelectTrigger id={`${id}-mins`} className="px-2.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className={menu}>
+                {DURATIONS.map((d) => (
+                  <SelectItem key={d} value={String(d)}>
+                    {formatDuration(d)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         {addingSubject ? (
           <div className="flex items-end gap-2">
-            <label className={cn(label, 'min-w-0 flex-1')}>
-              New subject
-              <input
-                type="text"
+            <div className={cn(field, 'flex-1')}>
+              <Label htmlFor={`${id}-new-subject`} className={label}>
+                New subject
+              </Label>
+              <Input
+                ref={newSubjectRef}
+                id={`${id}-new-subject`}
                 value={newName}
                 onChange={(event) => setNewName(event.target.value)}
                 onKeyDown={(event) => {
@@ -137,10 +183,8 @@ export function BacklogColumn({ blocks, subjects, custom, subjectOf, dnd }: Back
                 }}
                 maxLength={40}
                 placeholder="e.g. Kubernetes"
-                autoFocus
-                className={field}
               />
-            </label>
+            </div>
             <Button type="button" variant="outline" onClick={saveSubject} className="h-10 rounded-[9px]">
               Add
             </Button>
