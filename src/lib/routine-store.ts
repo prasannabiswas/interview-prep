@@ -116,6 +116,10 @@ export function moveBlock(id: string, date: string | null, beforeId: string | nu
   });
 }
 
+export function updateBlock(id: string, changes: Pick<RoutineBlock, 'title' | 'subject' | 'mins'>) {
+  update((r) => ({ ...r, blocks: r.blocks.map((b) => (b.id === id ? { ...b, ...changes } : b)) }));
+}
+
 export function removeBlock(id: string) {
   update((r) => ({ ...r, blocks: r.blocks.filter((b) => b.id !== id) }));
 }

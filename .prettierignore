@@ -2,3 +2,5 @@
 out
 pnpm-lock.yaml
 content/_source
+content
+.husky/_
