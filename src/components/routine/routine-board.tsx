@@ -1,6 +1,6 @@
 'use client';
 
-import { dateKey, formatDayRange, rollOver, scheduleDay, weekFrom } from '@/lib/routine';
+import { customSubjectId, dateKey, formatDayRange, rollOver, scheduleDay, weekFrom } from '@/lib/routine';
 import { useRoutine, useToday } from '@/hooks/use-routine';
 import { Button } from '@/components/ui/button';
 import { BacklogColumn } from './backlog-column';
@@ -16,7 +16,8 @@ export function RoutineBoard({ subjects }: { subjects: RoutineSubject[] }) {
 
   if (!today) return <main id="main" className="min-h-[760px]" />;
 
-  const subjectOf = subjectLookup(subjects);
+  const custom = routine.customSubjects.map((name) => ({ id: customSubjectId(name), name }));
+  const subjectOf = subjectLookup([...subjects, ...custom]);
   const blocks = rollOver(routine.blocks, today);
   const week = weekFrom(today);
   const days: DayPlan[] = week.map((date, offset) => {
@@ -59,7 +60,7 @@ export function RoutineBoard({ subjects }: { subjects: RoutineSubject[] }) {
       ) : null}
 
       <div className="flex flex-wrap items-start gap-4">
-        <BacklogColumn blocks={blocks.filter((b) => b.date === null)} subjects={subjects} subjectOf={subjectOf} dnd={dnd} />
+        <BacklogColumn blocks={blocks.filter((b) => b.date === null)} subjects={subjects} custom={custom} subjectOf={subjectOf} dnd={dnd} />
         <section aria-label="Next 7 days" className="min-w-0 flex-[999_1_640px] scrollbar-thin overflow-x-auto pb-1.5">
           <div className="grid min-w-[1430px] grid-cols-[repeat(7,minmax(196px,1fr))] gap-3">
             {days.map((day) => (

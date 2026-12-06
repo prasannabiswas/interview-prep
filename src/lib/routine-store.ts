@@ -16,10 +16,11 @@ export type Routine = {
   starts: number[];
   goal: number;
   nextKey: number;
+  customSubjects: string[];
 };
 
 const KEY = 'bisdeck:routine:v1';
-const EMPTY: Routine = { blocks: [], starts: [600, 1110, 1110, 1110, 1110, 1110, 600], goal: 180, nextKey: 1 };
+const EMPTY: Routine = { blocks: [], starts: [600, 1110, 1110, 1110, 1110, 1110, 600], goal: 180, nextKey: 1, customSubjects: [] };
 const STEP = 30;
 
 let cache: Routine | null = null;
@@ -59,6 +60,7 @@ function read(): Routine {
     starts: isStarts(stored.starts) ? stored.starts : EMPTY.starts,
     goal: typeof stored.goal === 'number' ? stored.goal : EMPTY.goal,
     nextKey: typeof stored.nextKey === 'number' ? stored.nextKey : EMPTY.nextKey,
+    customSubjects: Array.isArray(stored.customSubjects) ? stored.customSubjects.filter((s): s is string => typeof s === 'string') : [],
   };
   return cache;
 }
@@ -124,6 +126,16 @@ export function toggleDone(id: string) {
 
 export function shiftStart(weekday: number, direction: 1 | -1) {
   update((r) => ({ ...r, starts: r.starts.map((s, i) => (i === weekday ? clamp(s + direction * STEP, 300, 1380) : s)) }));
+}
+
+export function addCustomSubject(name: string) {
+  update((r) =>
+    r.customSubjects.some((s) => s.toLowerCase() === name.toLowerCase()) ? r : { ...r, customSubjects: [...r.customSubjects, name] }
+  );
+}
+
+export function removeCustomSubject(name: string) {
+  update((r) => ({ ...r, customSubjects: r.customSubjects.filter((s) => s !== name) }));
 }
 
 export function shiftGoal(direction: 1 | -1) {

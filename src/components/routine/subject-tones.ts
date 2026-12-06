@@ -1,3 +1,5 @@
+import { customSubjectName } from '@/lib/routine';
+
 export type RoutineSubject = { id: string; name: string };
 export type SubjectTone = { text: string; fill: string };
 export type SubjectInfo = { name: string; tone: SubjectTone };
@@ -18,5 +20,5 @@ const TONES: SubjectTone[] = [
 
 export function subjectLookup(subjects: RoutineSubject[]) {
   const byId = new Map(subjects.map((s, i) => [s.id, { name: s.name, tone: TONES[i % TONES.length] ?? SLATE }]));
-  return (id: string): SubjectInfo => byId.get(id) ?? { name: id, tone: SLATE };
+  return (id: string): SubjectInfo => byId.get(id) ?? { name: customSubjectName(id) ?? id, tone: SLATE };
 }

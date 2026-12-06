@@ -1,7 +1,12 @@
 import type { RoutineBlock } from './routine-store';
 
 const BREAK_MINS = 10;
-export const DURATIONS = [25, 30, 45, 60, 90, 120];
+export const DURATIONS = [15, 25, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300, 360];
+
+const CUSTOM = 'custom:';
+/** Custom subjects carry their name in the id, so blocks keep their label after the subject leaves the list. */
+export const customSubjectId = (name: string) => `${CUSTOM}${name}`;
+export const customSubjectName = (id: string) => (id.startsWith(CUSTOM) ? id.slice(CUSTOM.length) : null);
 
 const DAY_KEY = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
 const CLOCK = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });

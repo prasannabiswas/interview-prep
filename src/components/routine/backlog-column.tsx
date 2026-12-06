@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { Clock } from 'lucide-react';
-import { DURATIONS, formatDuration } from '@/lib/routine';
-import { type RoutineBlock, addBlock, removeBlock } from '@/lib/routine-store';
+import { DURATIONS, customSubjectId, customSubjectName, formatDuration } from '@/lib/routine';
+import { type RoutineBlock, addBlock, addCustomSubject, removeBlock, removeCustomSubject } from '@/lib/routine-store';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { BlockCard } from './block-card';
@@ -13,18 +13,35 @@ import type { BoardDnd } from './use-board-dnd';
 type BacklogColumnProps = {
   blocks: RoutineBlock[];
   subjects: RoutineSubject[];
+  custom: RoutineSubject[];
   subjectOf: (id: string) => SubjectInfo;
   dnd: BoardDnd;
 };
 
+const NEW_SUBJECT = '+new';
 const label = 'flex flex-col gap-1 text-[12.5px] font-semibold text-muted-foreground';
-const field = 'h-10 rounded-[9px] border bg-card px-3 text-sm font-normal text-foreground';
+const field = 'h-10 min-w-0 rounded-[9px] border bg-card px-3 text-sm font-normal text-foreground';
 
-export function BacklogColumn({ blocks, subjects, subjectOf, dnd }: BacklogColumnProps) {
+export function BacklogColumn({ blocks, subjects, custom, subjectOf, dnd }: BacklogColumnProps) {
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState(subjects[0]?.id ?? '');
+  const [newName, setNewName] = useState('');
   const [mins, setMins] = useState(45);
   const total = blocks.reduce((sum, b) => sum + b.mins, 0);
+  const addingSubject = subject === NEW_SUBJECT;
+  const customName = customSubjectName(subject);
+
+  /** Reuses a subject whose name already exists (any case) instead of adding a duplicate. */
+  const saveSubject = () => {
+    const name = newName.trim();
+    if (!name) return null;
+    const known = [...subjects, ...custom].find((s) => s.name.toLowerCase() === name.toLowerCase());
+    if (!known) addCustomSubject(name);
+    const id = known?.id ?? customSubjectId(name);
+    setSubject(id);
+    setNewName('');
+    return id;
+  };
 
   return (
     <section
@@ -54,7 +71,9 @@ export function BacklogColumn({ blocks, subjects, subjectOf, dnd }: BacklogColum
           event.preventDefault();
           const trimmed = title.trim();
           if (!trimmed) return;
-          addBlock({ title: trimmed, subject, mins });
+          const subjectId = addingSubject ? saveSubject() : subject;
+          if (!subjectId) return;
+          addBlock({ title: trimmed, subject: subjectId, mins });
           setTitle('');
         }}
         className="flex flex-col gap-2 rounded-xl bg-secondary p-3"
@@ -69,15 +88,27 @@ export function BacklogColumn({ blocks, subjects, subjectOf, dnd }: BacklogColum
             className={field}
           />
         </label>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
           <label className={label}>
             Subject
             <select value={subject} onChange={(event) => setSubject(event.target.value)} className={cn(field, 'px-2')}>
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
+              <optgroup label="BisDeck subjects">
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </optgroup>
+              {custom.length ? (
+                <optgroup label="Your subjects">
+                  {custom.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              <option value={NEW_SUBJECT}>+ New subject…</option>
             </select>
           </label>
           <label className={label}>
@@ -91,6 +122,42 @@ export function BacklogColumn({ blocks, subjects, subjectOf, dnd }: BacklogColum
             </select>
           </label>
         </div>
+        {addingSubject ? (
+          <div className="flex items-end gap-2">
+            <label className={cn(label, 'min-w-0 flex-1')}>
+              New subject
+              <input
+                type="text"
+                value={newName}
+                onChange={(event) => setNewName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return;
+                  event.preventDefault();
+                  saveSubject();
+                }}
+                maxLength={40}
+                placeholder="e.g. Kubernetes"
+                autoFocus
+                className={field}
+              />
+            </label>
+            <Button type="button" variant="outline" onClick={saveSubject} className="h-10 rounded-[9px]">
+              Add
+            </Button>
+          </div>
+        ) : null}
+        {customName ? (
+          <button
+            type="button"
+            onClick={() => {
+              removeCustomSubject(customName);
+              setSubject(subjects[0]?.id ?? '');
+            }}
+            className="self-start text-[12.5px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            Remove “{customName}” from your subjects
+          </button>
+        ) : null}
         <Button type="submit" className="h-10 rounded-[9px] font-semibold">
           Add to backlog
         </Button>
