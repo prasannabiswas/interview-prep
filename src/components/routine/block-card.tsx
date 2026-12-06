@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Move, X } from 'lucide-react';
+import { Check, Move, Pencil, X } from 'lucide-react';
 import type { RoutineBlock } from '@/lib/routine-store';
 import { cn } from '@/lib/utils';
 import type { SubjectInfo } from './subject-tones';
@@ -12,21 +12,25 @@ type BlockCardProps = {
   label: string;
   meta: React.ReactNode;
   dnd: BoardDnd;
+  onEdit: () => void;
   onToggleDone?: () => void;
   onRemove?: () => void;
 };
 
-function IconButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+function IconButton({ className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
-      className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-pressed:bg-accent-soft aria-pressed:text-accent-text [&_svg]:size-4"
+      className={cn(
+        'flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-pressed:bg-accent-soft aria-pressed:text-accent-text [&_svg]:size-4',
+        className
+      )}
       {...props}
     />
   );
 }
 
-export function BlockCard({ block, subject, label, meta, dnd, onToggleDone, onRemove }: BlockCardProps) {
+export function BlockCard({ block, subject, label, meta, dnd, onEdit, onToggleDone, onRemove }: BlockCardProps) {
   const selected = dnd.selected === block.id;
 
   return (
@@ -72,6 +76,9 @@ export function BlockCard({ block, subject, label, meta, dnd, onToggleDone, onRe
         <span className={cn('text-sm leading-snug font-semibold wrap-anywhere', block.done && 'text-muted-foreground line-through')}>
           {block.title}
         </span>
+        <IconButton onClick={onEdit} aria-label={`Edit ${block.title}`} className="-my-1 ml-auto shrink-0">
+          <Pencil />
+        </IconButton>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
         <span

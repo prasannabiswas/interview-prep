@@ -1,0 +1,94 @@
+[
+  {
+    "id": "mcq-spring-1",
+    "difficulty": "medium",
+    "q": "A public @Transactional method, called from another bean, saves two rows and then throws IOException. With default settings, what happens to the rows?",
+    "options": ["Both rows are rolled back", "Only the second row is rolled back", "Spring refuses to start because the method throws a checked exception", "Both rows are committed"],
+    "answer": 3,
+    "explanation": "By default Spring rolls back only on unchecked exceptions and `Error`. A checked exception such as `IOException` lets the transaction commit unless you set `rollbackFor`.",
+    "ref": "java-transactional-pitfalls"
+  },
+  {
+    "id": "mcq-spring-2",
+    "difficulty": "easy",
+    "q": "By default, when does an `ApplicationContext` create a non-lazy singleton bean?",
+    "options": ["The first time another bean or `getBean` asks for it", "During startup, when `refresh()` pre-instantiates singletons", "On the first HTTP request that uses it", "When the JVM first loads the bean's class"],
+    "answer": 1,
+    "explanation": "`refresh()` creates every non-lazy singleton before the context is ready, so wiring errors fail at startup. Only `@Lazy` beans, or a bare `BeanFactory`, wait for the first lookup.",
+    "ref": "spring-ioc-container"
+  },
+  {
+    "id": "mcq-spring-3",
+    "difficulty": "medium",
+    "q": "What does this print?",
+    "code": "@Component\n@Scope(\"prototype\")\nclass Counter { int n; }\n\n@Service\nclass Stats {\n    private final Counter counter;\n    Stats(Counter counter) { this.counter = counter; }\n    int next() { return ++counter.n; }\n}\n\n// elsewhere, with the Stats bean injected:\nstats.next();\nstats.next();\nSystem.out.println(stats.next());",
+    "options": ["3", "1", "0", "Startup fails: a prototype can't be injected into a singleton"],
+    "answer": 0,
+    "explanation": "The prototype is injected once, when the singleton `Stats` is built, so every call uses the same `Counter`. Use `ObjectProvider<Counter>` and call `getObject()` to get a new instance per use.",
+    "ref": "spring-bean-scopes"
+  },
+  {
+    "id": "mcq-spring-4",
+    "difficulty": "medium",
+    "q": "At which point in the bean lifecycle does Spring wrap a bean in the proxy that applies `@Transactional`?",
+    "options": ["In a `BeanFactoryPostProcessor`, before the bean is instantiated", "In the constructor, through CGLIB", "In `postProcessBeforeInitialization`, just before `@PostConstruct` runs", "In `postProcessAfterInitialization`, after the init callbacks"],
+    "answer": 3,
+    "explanation": "The auto-proxy creator is a `BeanPostProcessor` that wraps beans after initialisation. That is why a `@Transactional` method called from `@PostConstruct` runs without a transaction: the proxy doesn't exist yet.",
+    "ref": "spring-bean-lifecycle"
+  },
+  {
+    "id": "mcq-spring-5",
+    "difficulty": "medium",
+    "q": "What does this print?",
+    "code": "class Counter {}\nrecord Reporter(Counter counter) {}\n\n@Configuration(proxyBeanMethods = false)\nclass AppConfig {\n    @Bean Counter counter() { return new Counter(); }\n    @Bean Reporter reporter() { return new Reporter(counter()); }\n}\n\n// later\nReporter reporter = context.getBean(Reporter.class);\nSystem.out.println(reporter.counter() == context.getBean(Counter.class));",
+    "options": ["true", "Startup fails: a `@Bean` method can't call another one", "false", "It depends on the order in which the beans are created"],
+    "answer": 2,
+    "explanation": "With `proxyBeanMethods = false` there is no CGLIB subclass to intercept `counter()`, so the call is plain Java and creates a second, unmanaged `Counter`. Take the dependency as a `@Bean` method parameter instead.",
+    "ref": "spring-configuration-vs-lite-beans"
+  },
+  {
+    "id": "mcq-spring-6",
+    "difficulty": "hard",
+    "q": "In plain Spring with default proxy settings, `PaymentServiceImpl implements PaymentService` and has a `@Transactional` method. Another bean's constructor asks for `PaymentServiceImpl`, the class. What happens?",
+    "options": ["It works: Spring always uses a CGLIB subclass when a class type is injected", "Startup fails, because the bean is a JDK dynamic proxy that implements only `PaymentService`", "It works, but the raw object is injected, so `@Transactional` is silently skipped", "It works only if the `@Transactional` method is `final`"],
+    "answer": 1,
+    "explanation": "Core Spring proxies a bean that has interfaces with a JDK dynamic proxy, which is not a `PaymentServiceImpl`. Inject the interface, or force class-based proxies; Spring Boot uses CGLIB by default, which is why this rarely shows up there.",
+    "ref": "spring-aop-proxies"
+  },
+  {
+    "id": "mcq-spring-7",
+    "difficulty": "easy",
+    "q": "A `@TransactionalEventListener` with default settings handles an event published inside a `@Transactional` method. When does it run?",
+    "options": ["Immediately, inside `publishEvent()`", "Just before the transaction commits", "After the transaction commits, and never if it rolls back", "After the transaction completes, whether it committed or rolled back"],
+    "answer": 2,
+    "explanation": "The default phase is `AFTER_COMMIT`. `BEFORE_COMMIT`, `AFTER_ROLLBACK` and `AFTER_COMPLETION` must be chosen explicitly, and with no transaction at all the listener is skipped unless `fallbackExecution = true`.",
+    "ref": "spring-application-events"
+  },
+  {
+    "id": "mcq-spring-8",
+    "difficulty": "hard",
+    "q": "An outer `@Transactional` method on PostgreSQL (default isolation, READ COMMITTED) calls another bean's `@Transactional(isolation = Isolation.SERIALIZABLE)` method with default propagation. With default transaction manager settings, at what isolation do the inner method's statements run?",
+    "options": ["READ COMMITTED: it joins the outer transaction, and its own isolation setting is ignored", "SERIALIZABLE, for the inner method's statements only", "Spring throws `IllegalTransactionStateException` because the isolation levels differ", "SERIALIZABLE, and the outer transaction is upgraded to match"],
+    "answer": 0,
+    "explanation": "With `REQUIRED`, the inner method joins the existing physical transaction and silently inherits its isolation. Set isolation on the outermost method, or enable `validateExistingTransaction` to make the mismatch fail.",
+    "ref": "spring-transaction-propagation-isolation"
+  },
+  {
+    "id": "mcq-spring-9",
+    "difficulty": "easy",
+    "q": "Which client does the Spring team recommend for new blocking HTTP calls in a Spring Framework 7 application?",
+    "options": ["`RestTemplate`", "`WebClient` with `.block()` after every call", "`AsyncRestTemplate`", "`RestClient`"],
+    "answer": 3,
+    "explanation": "`RestClient` is the recommended blocking client. `RestTemplate` is deprecated for removal as of 7.1, `AsyncRestTemplate` was removed in 6.0, and `WebClient` is meant for reactive code.",
+    "ref": "spring-http-clients"
+  },
+  {
+    "id": "mcq-spring-10",
+    "difficulty": "medium",
+    "q": "A JWT carries `\"scope\": \"orders:read orders:write\"`. With Spring Security's default resource-server conversion, which expression lets the request through?",
+    "options": ["`hasRole('orders:read')`", "`hasAuthority('SCOPE_orders:read')`", "`hasAuthority('orders:read')`", "`hasAuthority('ROLE_orders:read')`"],
+    "answer": 1,
+    "explanation": "The default converter turns each value of the `scope` or `scp` claim into an authority prefixed with `SCOPE_`. Roles need a custom `JwtAuthenticationConverter`.",
+    "ref": "spring-jwt-resource-server"
+  }
+]

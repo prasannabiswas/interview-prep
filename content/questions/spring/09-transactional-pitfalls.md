@@ -21,7 +21,7 @@ followUps:
       routing data source can send the query to a read replica.
 difficulty: hard
 tags: [spring, senior]
-order: 28
+order: 9
 answer: >-
   `@Transactional` works through a Spring proxy, so the usual causes are cases where the proxy never sees the call or
   decides not to roll back. By default Spring rolls back only on unchecked exceptions and `Error`, so a checked

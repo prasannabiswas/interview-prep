@@ -1,0 +1,93 @@
+[
+  {
+    "id": "mcq-spring-boot-1",
+    "difficulty": "easy",
+    "q": "What is the default fetch type of a JPA @ManyToOne association?",
+    "options": ["EAGER", "LAZY", "LAZY in Spring Data repositories, EAGER elsewhere", "There is no default, so it must always be set"],
+    "answer": 0,
+    "explanation": "`@ManyToOne` and `@OneToOne` default to `EAGER`, while `@OneToMany` and `@ManyToMany` default to `LAZY`. Most teams set `fetch = FetchType.LAZY` explicitly and fetch per use case.",
+    "ref": "java-jpa-n-plus-one"
+  },
+  {
+    "id": "mcq-spring-boot-2",
+    "difficulty": "medium",
+    "q": "Your Spring Boot 4 app defines its own Jackson `JsonMapper` bean. Why doesn't the Jackson auto-configuration create a second one?",
+    "options": ["Component scanning removes duplicate beans", "Its JsonMapper bean is guarded by @ConditionalOnMissingBean", "Spring Boot skips auto-configuration when any @Configuration class exists", "The last bean registered silently replaces the first"],
+    "answer": 1,
+    "explanation": "Auto-configured beans are guarded by conditions such as `@ConditionalOnMissingBean`, and auto-configurations are processed after your own beans, so Boot sees yours and backs off. Boot 4 auto-configures a Jackson 3 `JsonMapper`, so the bean you define must be a `JsonMapper`; a plain `ObjectMapper` bean no longer replaces it.",
+    "ref": "java-spring-boot-auto-configuration"
+  },
+  {
+    "id": "mcq-spring-boot-3",
+    "difficulty": "easy",
+    "q": "`server.port` is 8080 in `application.yml`, the pod sets the environment variable `SERVER_PORT=9090`, and the app is started with `--server.port=7070`. Which port does it listen on?",
+    "options": ["8080, because application.yml is the main configuration file", "9090, because environment variables override every other source", "7070, because command-line arguments outrank environment variables and config files", "None: startup fails because the property is defined more than once"],
+    "answer": 2,
+    "explanation": "Later property sources override earlier ones. Config files sit below OS environment variables, which sit below Java system properties and command-line arguments, so `--server.port=7070` wins. Only test properties rank higher.",
+    "ref": "spring-boot-externalized-configuration"
+  },
+  {
+    "id": "mcq-spring-boot-4",
+    "difficulty": "medium",
+    "q": "When does a Spring Boot app's readiness state switch to `ACCEPTING_TRAFFIC`?",
+    "options": ["As soon as the embedded web server starts listening", "When `ApplicationStartedEvent` is published", "After every `@PostConstruct` method has run", "After all `ApplicationRunner` and `CommandLineRunner` beans have returned"],
+    "answer": 3,
+    "explanation": "The web server starts and `@PostConstruct` methods run during the context refresh. Then `ApplicationStartedEvent` is published and liveness becomes `CORRECT`, the runners are called, and only after `ApplicationReadyEvent` does readiness become `ACCEPTING_TRAFFIC`. That is why startup work that must finish before traffic belongs in a runner.",
+    "ref": "spring-boot-startup-sequence"
+  },
+  {
+    "id": "mcq-spring-boot-5",
+    "difficulty": "medium",
+    "q": "An infinite-scroll endpoint returns `Page<ProductRow>`. What is the main saving if you change the return type to `Slice<ProductRow>`?",
+    "options": ["Spring Data no longer runs the separate count query", "Rows are streamed instead of loaded into memory", "Hibernate stops tracking the returned entities", "The query switches from offset to keyset pagination"],
+    "answer": 0,
+    "explanation": "A `Page` needs the total, so Spring Data runs an extra `count(*)` query, which can be slower than the page itself on a large table. A `Slice` fetches one extra row to know whether a next page exists and skips the count. Keyset pagination needs `Window` and `ScrollPosition` instead.",
+    "ref": "spring-boot-spring-data-repositories"
+  },
+  {
+    "id": "mcq-spring-boot-6",
+    "difficulty": "medium",
+    "q": "Two transactions load the same `@Version`-annotated entity at version 3 and both change it. The first one commits. What happens when the second one flushes?",
+    "options": ["It overwrites the first change, and the version becomes 4", "It blocks until the first transaction releases its row lock", "Its update matches no rows, and Spring throws an `ObjectOptimisticLockingFailureException`", "Hibernate merges both changes field by field"],
+    "answer": 2,
+    "explanation": "The first commit set the version to 4. The second transaction's update says `where id = ? and version = 3`, so it updates zero rows, Hibernate raises an optimistic lock exception, and Spring translates it to `ObjectOptimisticLockingFailureException`. Optimistic locking never blocks; it detects the conflict at write time.",
+    "ref": "spring-boot-optimistic-pessimistic-locking"
+  },
+  {
+    "id": "mcq-spring-boot-7",
+    "difficulty": "easy",
+    "q": "After upgrading to Spring Boot 4, tests that use `@MockBean` no longer compile. What replaces it?",
+    "options": ["Mockito's `@Mock` on the field, with no other changes", "`@MockitoBean` from Spring Framework's test support", "`@TestBean` from Spring Boot's test auto-configuration module", "`@MockBean` itself, after adding `spring-boot-starter-test-classic`"],
+    "answer": 1,
+    "explanation": "`@MockBean` and `@SpyBean` were deprecated in Boot 3.4 and removed in 4.0 in favour of `@MockitoBean` and `@MockitoSpyBean`, which Spring Framework added in 6.2. A plain `@Mock` creates a mock that is not registered in the application context, and the classic test starter does not bring `@MockBean` back.",
+    "ref": "spring-boot-testing-slices"
+  },
+  {
+    "id": "mcq-spring-boot-8",
+    "difficulty": "medium",
+    "q": "All pods restart together whenever the database fails over for 30 seconds. Both Kubernetes probes call `/actuator/health`. What is the best fix?",
+    "options": ["Raise the liveness probe's `failureThreshold` until the restarts stop", "Remove the `db` health indicator from the application", "Point both probes at `/actuator/health/readiness`", "Point liveness at `/actuator/health/liveness` and readiness at `/actuator/health/readiness`, and keep the shared database out of liveness"],
+    "answer": 3,
+    "explanation": "`/actuator/health` aggregates every indicator, including `db`, so a database blip fails liveness on every pod and Kubernetes restarts them all. The liveness group contains only `livenessState` by default; readiness controls routing without restarts. A higher threshold only delays the problem, and removing the indicator loses useful information.",
+    "ref": "spring-boot-actuator-health-probes"
+  },
+  {
+    "id": "mcq-spring-boot-9",
+    "difficulty": "hard",
+    "q": "A service with a HikariCP pool of 10 connections sets `spring.threads.virtual.enabled=true`. A spike brings 3,000 concurrent requests that each run one query. What is the most likely result?",
+    "options": ["Requests queue on `getConnection()`, and many fail after `connectionTimeout` with `Connection is not available`", "Hikari grows the pool to match the number of virtual threads", "Throughput rises about 300 times because virtual threads make JDBC calls non-blocking", "The JVM runs out of platform threads and throws `OutOfMemoryError: unable to create native thread`"],
+    "answer": 0,
+    "explanation": "Virtual threads remove the request-thread limit but add no database connections. All 3,000 requests reach the pool and wait for 10 connections; those that wait longer than `connectionTimeout` fail. JDBC is still blocking, the virtual threads just unmount while they wait, and they don't use one platform thread each. The fix is explicit limits and a short connection timeout.",
+    "ref": "spring-boot-virtual-threads"
+  },
+  {
+    "id": "mcq-spring-boot-10",
+    "difficulty": "hard",
+    "q": "This bean definition is in an app built as a GraalVM native image with `pricing.v2.enabled` unset. The binary is then started with `PRICING_V2_ENABLED=true`. What happens?",
+    "code": "@Bean\n@ConditionalOnProperty(name = \"pricing.v2.enabled\", havingValue = \"true\")\nPricingEngine pricingV2() {\n    return new PricingV2Engine();\n}",
+    "options": ["The bean is created, because environment variables are read at startup", "Startup fails because the property differs from its build-time value", "The bean is still absent, because Spring AOT evaluated the condition at build time", "The bean is created lazily the first time it is injected"],
+    "answer": 2,
+    "explanation": "Native images rely on Spring AOT, which evaluates conditions and generates the bean definitions during the build. The bean graph is then fixed, so `@ConditionalOnProperty` and `@Profile` can't change it at run time. Use a runtime check in code for flags that must flip in production.",
+    "ref": "spring-boot-aot-native-image"
+  }
+]

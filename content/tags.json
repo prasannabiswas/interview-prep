@@ -41,12 +41,17 @@
   "collections": "Collections",
   "concurrency": "Concurrency",
   "jvm": "JVM & GC",
-  "spring": "Spring Boot",
+  "spring": "Spring",
   "llm": "LLM apps",
   "rag": "RAG",
   "agents": "Agents & tools",
   "prompting": "Prompting",
   "deep-learning": "Deep learning",
   "fine-tuning": "Fine-tuning",
-  "databases": "Databases"
+  "databases": "Databases",
+  "mobile": "Mobile",
+  "native": "Native code",
+  "release": "Builds & releases",
+  "messaging": "Messaging",
+  "upgrades": "Upgrades & what changed"
 }

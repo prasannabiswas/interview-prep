@@ -69,28 +69,29 @@
   {
     "id": "mcq-java-8",
     "difficulty": "medium",
-    "q": "A public @Transactional method, called from another bean, saves two rows and then throws IOException. With default settings, what happens to the rows?",
-    "options": ["Both rows are rolled back", "Only the second row is rolled back", "Spring refuses to start because the method throws a checked exception", "Both rows are committed"],
-    "answer": 3,
-    "explanation": "By default Spring rolls back only on unchecked exceptions and `Error`. A checked exception such as `IOException` lets the transaction commit unless you set `rollbackFor`.",
-    "ref": "java-transactional-pitfalls"
+    "q": "Which signature lets you copy a List<Integer> into a List<Number>, and also a List<Double> into a List<Object>?",
+    "options": ["static <T> void copy(List<T> src, List<T> dest)", "static <T> void copy(List<? extends T> src, List<? super T> dest)", "static void copy(List<Object> src, List<Object> dest)", "static <T> void copy(List<? super T> src, List<? extends T> dest)"],
+    "answer": 1,
+    "explanation": "PECS: a producer you read from uses `? extends T`, a consumer you write to uses `? super T`. Generics are invariant, so `List<T>` for both needs the exact same type and `List<Object>` does not accept a `List<Integer>`. The last option is backwards: you cannot add to a `List<? extends T>`.",
+    "ref": "java-generics-type-erasure"
   },
   {
     "id": "mcq-java-9",
-    "difficulty": "easy",
-    "q": "What is the default fetch type of a JPA @ManyToOne association?",
-    "options": ["EAGER", "LAZY", "LAZY in Spring Data repositories, EAGER elsewhere", "There is no default, so it must always be set"],
-    "answer": 0,
-    "explanation": "`@ManyToOne` and `@OneToOne` default to `EAGER`, while `@OneToMany` and `@ManyToMany` default to `LAZY`. Most teams set `fetch = FetchType.LAZY` explicitly and fetch per use case.",
-    "ref": "java-jpa-n-plus-one"
+    "difficulty": "hard",
+    "q": "A record Triangle implements Shape and is added to Shape's permits list. What happens to area() if nobody changes it?",
+    "code": "sealed interface Shape permits Circle, Square {}\nrecord Circle(double r) implements Shape {}\nrecord Square(double side) implements Shape {}\n\nstatic double area(Shape s) {\n    return switch (s) {\n        case Circle c -> Math.PI * c.r() * c.r();\n        case Square(double side) -> side * side;\n    };\n}",
+    "options": ["It compiles and returns 0 for a Triangle", "It compiles and throws MatchException for a Triangle at run time", "It no longer compiles because the switch is not exhaustive", "It compiles because switches over sealed types never need to be exhaustive"],
+    "answer": 2,
+    "explanation": "A pattern `switch` expression must be exhaustive. It covers every permitted subtype without a `default`, so adding `Triangle` makes the compiler reject it. That is the reason to leave out `default`: the compiler points at every switch you need to update. `MatchException` only appears when a new subtype is compiled separately and the switch is not recompiled.",
+    "ref": "java-records-sealed-pattern-matching"
   },
   {
     "id": "mcq-java-10",
     "difficulty": "medium",
-    "q": "Your app defines its own ObjectMapper bean. Why doesn't Spring Boot's Jackson auto-configuration create a second one?",
-    "options": ["Component scanning removes duplicate beans", "Its ObjectMapper bean is guarded by @ConditionalOnMissingBean", "Spring Boot skips auto-configuration when any @Configuration class exists", "The last bean registered silently replaces the first"],
+    "q": "Which workload gains the most from moving to Executors.newVirtualThreadPerTaskExecutor()?",
+    "options": ["Resizing 10,000 images in memory", "10,000 concurrent requests that each wait about 200 ms on a database or HTTP call", "A parallel sum over a 10-million-element array", "One long-running batch job on a single thread"],
     "answer": 1,
-    "explanation": "Auto-configured beans are guarded by conditions such as `@ConditionalOnMissingBean`, and auto-configurations are processed after your own beans, so Boot sees yours and backs off.",
-    "ref": "java-spring-boot-auto-configuration"
+    "explanation": "Virtual threads make blocking cheap: a virtual thread waiting on I/O unmounts from its carrier, so thousands can wait at once on a few OS threads. They do not speed up CPU-bound work, which is limited by the number of cores and suits a fixed pool or parallel streams.",
+    "ref": "java-completablefuture-virtual-threads"
   }
 ]

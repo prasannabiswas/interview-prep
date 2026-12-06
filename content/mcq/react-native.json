@@ -1,0 +1,93 @@
+[
+  {
+    "id": "mcq-react-native-1",
+    "difficulty": "easy",
+    "q": "In React Native's New Architecture, which thread is the only one allowed to create and change host (native) views?",
+    "options": ["The JavaScript thread", "The UI (main) thread", "A Yoga layout worker thread", "Hermes's garbage-collector thread"],
+    "answer": 1,
+    "explanation": "React rendering and layout normally run on the JS thread, but only the UI thread can manipulate host views, so finished trees are mounted there. That is why native scrolling keeps working while the JS thread is busy.",
+    "ref": "react-native-how-rn-renders"
+  },
+  {
+    "id": "mcq-react-native-2",
+    "difficulty": "easy",
+    "q": "You install a maps library that ships its own native code, and the app now crashes in Expo Go. What is the correct fix?",
+    "options": ["Downgrade the library until it works in Expo Go", "Wrap the map in an error boundary", "Create a development build with `expo-dev-client` and run the app in it", "Publish the change with EAS Update so Expo Go downloads the native code"],
+    "answer": 2,
+    "explanation": "Expo Go only contains the native modules Expo compiled into it. Libraries with their own native code need your own binary, a development build, and native code can never arrive through an OTA update.",
+    "ref": "react-native-expo-go-vs-dev-builds"
+  },
+  {
+    "id": "mcq-react-native-3",
+    "difficulty": "easy",
+    "q": "What is the default `flexDirection` of a `View` in React Native?",
+    "options": ["`column`", "`row`", "`row-reverse`", "It has no default; children are positioned absolutely"],
+    "answer": 0,
+    "explanation": "React Native uses Flexbox through Yoga with different defaults from the web: `flexDirection` is `column`, `flexShrink` is `0` and `alignContent` is `flex-start`.",
+    "ref": "react-native-styling-layout"
+  },
+  {
+    "id": "mcq-react-native-4",
+    "difficulty": "medium",
+    "q": "Your app uses `runtimeVersion: { policy: 'appVersion' }` and every installed build is version `1.4.0`. To ship a JS-only fix, a developer bumps `version` to `1.4.1` and runs `eas update`. What happens?",
+    "options": ["All installed builds download it on the next launch", "Only builds installed after the update was published receive it", "The update is rejected by EAS because the version changed", "No installed build receives it, because its runtime version (1.4.1) doesn't match theirs (1.4.0)"],
+    "answer": 3,
+    "explanation": "With the `appVersion` policy the runtime version equals `version`. An update only reaches builds with exactly the same runtime version, so bumping `version` for an OTA orphans it. OTA fixes keep `version`; store builds bump it.",
+    "ref": "react-native-eas-update-ota"
+  },
+  {
+    "id": "mcq-react-native-5",
+    "difficulty": "medium",
+    "q": "This code works in development but `apiUrl` is `undefined` in the production build, even though `EXPO_PUBLIC_API_URL` is set for the build. Why?",
+    "code": "const { EXPO_PUBLIC_API_URL } = process.env;\nexport const apiUrl = EXPO_PUBLIC_API_URL;",
+    "options": ["`EXPO_PUBLIC_` variables are only available in development builds", "Only the static expression `process.env.EXPO_PUBLIC_API_URL` is inlined; destructuring is not replaced", "Environment variables must be read inside a React component", "Production builds strip every variable whose name contains `URL`"],
+    "answer": 1,
+    "explanation": "The bundler replaces exact `process.env.EXPO_PUBLIC_X` expressions with their values at build time. Destructuring and bracket access are not replaced, and there is no real `process.env` holding them at runtime.",
+    "ref": "react-native-eas-build-env"
+  },
+  {
+    "id": "mcq-react-native-6",
+    "difficulty": "medium",
+    "q": "You write a config plugin that adds a `<queries>` entry to `AndroidManifest.xml`. How does this change reach users?",
+    "options": ["It needs a new native build, because plugins run during prebuild", "Publish it with `eas update`; manifests are part of the update", "It applies the next time Metro reloads the app", "Users get it automatically when they reinstall the existing store build"],
+    "answer": 0,
+    "explanation": "Config plugins modify the native projects when `npx expo prebuild` generates them, locally or on EAS Build. The manifest is compiled into the binary, so the change ships only in a new build.",
+    "ref": "react-native-config-plugins"
+  },
+  {
+    "id": "mcq-react-native-7",
+    "difficulty": "medium",
+    "q": "In Expo Router, what happens when the `guard` of a `<Stack.Protected>` group becomes `false` while the user is on one of its screens?",
+    "options": ["Nothing until the user presses back", "The app throws a navigation error that you must catch", "Its screens become unavailable and the user is redirected to the anchor route or the first available screen", "The screens stay mounted but render `null`"],
+    "answer": 2,
+    "explanation": "Screens inside a protected group only exist while `guard` is true. When it flips, Expo Router redirects to the anchor (usually `index`) or the first available screen. It is client-side only, so the API must still authorise requests.",
+    "ref": "react-native-auth-flow"
+  },
+  {
+    "id": "mcq-react-native-8",
+    "difficulty": "medium",
+    "q": "After moving a list to FlashList, tapping \"like\" on one product sometimes shows the heart filled on a different product further down. What is the most likely cause?",
+    "options": ["FlashList requires `estimatedItemSize`, and without it rows are misplaced", "The `keyExtractor` returns the item id", "`getItemType` is returning the same type for every row", "The row keeps the liked flag in local `useState`, and FlashList recycles that row component for another item"],
+    "answer": 3,
+    "explanation": "FlashList reuses row components as you scroll, so local state follows the component, not the item. Keep such state in the data or a store keyed by id, or use `useRecyclingState` with the item id. FlashList v2 no longer uses size estimates.",
+    "ref": "react-native-list-performance"
+  },
+  {
+    "id": "mcq-react-native-9",
+    "difficulty": "hard",
+    "q": "A team on React Native 0.81 with the Legacy Architecture upgrades to 0.83 and leaves `newArchEnabled=false` in `android/gradle.properties`. What happens?",
+    "options": ["The flag is ignored and the app runs on the New Architecture, so libraries that never migrated may break", "The app keeps running on the Legacy Architecture until the flag is removed", "The Android build fails with an unknown-property error", "Android runs the Legacy Architecture while iOS runs the New Architecture"],
+    "answer": 0,
+    "explanation": "From React Native 0.82 the New Architecture is the only one; `newArchEnabled=false` and `RCT_NEW_ARCH_ENABLED=0` are ignored. Teams should first enable the New Architecture on 0.81 (or Expo SDK 54) and fix incompatible libraries there.",
+    "ref": "react-native-new-architecture"
+  },
+  {
+    "id": "mcq-react-native-10",
+    "difficulty": "hard",
+    "q": "On an Android 14 phone, `Notifications.requestPermissionsAsync()` resolves without ever showing the system prompt, and no push token is issued. Which fix does the `expo-notifications` documentation point to?",
+    "options": ["Request the permission from a background task instead of the UI", "Create a notification channel with `setNotificationChannelAsync` before requesting permission and the token", "Switch from `getExpoPushTokenAsync` to `getDevicePushTokenAsync`", "Add `POST_NOTIFICATIONS` to `android.blockedPermissions`"],
+    "answer": 1,
+    "explanation": "On Android 13+ the notification permission prompt does not appear until at least one channel exists, and the channel must be created before getting a push token. Create it first, then request permission, then the token.",
+    "ref": "react-native-push-notifications"
+  }
+]

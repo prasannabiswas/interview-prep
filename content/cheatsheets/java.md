@@ -26,7 +26,3 @@
 | JVM memory and GC | Stack per thread; shared heap (young + old) and metaspace (native); G1 is the default, ZGC for millisecond pauses. |
 | `OutOfMemoryError` | Read the message, dump the heap on OOM, follow the MAT dominator tree, fix the leak before raising `-Xmx`. |
 | Records, sealed, pattern `switch` | Records = immutable data; sealed = closed hierarchy; `switch` with record patterns is exhaustive with no `default` (Java 21). |
-| Spring Boot auto-configuration | Starters bring the jars; `@Conditional*` classes in `AutoConfiguration.imports` create beans and back off when you define your own. |
-| Dependency injection | Constructor injection with `final` fields; `@Component` for your classes, `@Bean` for third-party ones; beans are singletons by default. |
-| REST and validation | `@Valid @RequestBody` record DTO, `201` + `Location`, `@RestControllerAdvice` returning `ProblemDetail`. |
-| N+1 and `@Transactional` | Fix N+1 with `JOIN FETCH`, `@EntityGraph`, batch fetching or DTOs; `@Transactional` is proxy-based, so self-invocation skips it and checked exceptions commit. |

@@ -1,0 +1,95 @@
+[
+  {
+    "id": "mcq-spring-ai-1",
+    "difficulty": "easy",
+    "q": "Which Maven artifact adds Spring Boot auto-configuration for OpenAI chat and embedding models in Spring AI 1.0 and later?",
+    "options": ["spring-ai-openai-spring-boot-starter", "spring-ai-starter-model-openai", "spring-boot-starter-openai", "spring-ai-openai-starter"],
+    "answer": 1,
+    "explanation": "Before 1.0 GA, model starters were renamed from `spring-ai-{model}-spring-boot-starter` to `spring-ai-starter-model-{model}`. Vector store starters follow `spring-ai-starter-vector-store-{store}`.",
+    "ref": "spring-ai-what-is-spring-ai"
+  },
+  {
+    "id": "mcq-spring-ai-2",
+    "difficulty": "easy",
+    "q": "When is the HTTP request to the model actually sent?",
+    "code": "var spec = chatClient.prompt().user(question).call();\nString answer = spec.content();",
+    "options": ["When prompt() is called", "When user(question) is called", "When call() is called", "When content() is called"],
+    "answer": 3,
+    "explanation": "`call()` and `stream()` only choose blocking or streaming. The model is invoked by a terminal method such as `content()`, `chatResponse()`, `entity()` or `responseEntity()`.",
+    "ref": "spring-ai-chatclient-vs-chatmodel"
+  },
+  {
+    "id": "mcq-spring-ai-3",
+    "difficulty": "easy",
+    "q": "A PromptTemplate containing the example {\"orderId\": \"A-1\"} fails to render. What is the most likely cause?",
+    "options": ["The default StTemplateRenderer treats { and } as variable delimiters", "JSON is not allowed in system messages", "PromptTemplate only loads templates from .st files", "The template is missing a {format} placeholder"],
+    "answer": 0,
+    "explanation": "StringTemplate reads braces as placeholders. Switch delimiters with `StTemplateRenderer.builder().startDelimiterToken('<').endDelimiterToken('>')`, or use `NoOpTemplateRenderer` when no substitution is needed.",
+    "ref": "spring-ai-prompts-and-templates"
+  },
+  {
+    "id": "mcq-spring-ai-4",
+    "difficulty": "medium",
+    "q": "Advisor A has getOrder() = 0 and advisor B has getOrder() = 100. Which statement is true?",
+    "options": ["B sees the request first and the response first", "They run in the order they were registered", "A sees the request first and the response last", "A runs only on the request and B only on the response"],
+    "answer": 2,
+    "explanation": "The chain is a stack: lower order values run first on the way in and last on the way out. Advisors with the same order run in an undefined order.",
+    "ref": "spring-ai-advisors"
+  },
+  {
+    "id": "mcq-spring-ai-5",
+    "difficulty": "medium",
+    "q": "A QuestionAnswerAdvisor is built with a SearchRequest filter tenantId == 'acme'. A request then passes a per-request filter. Which documents are searched?",
+    "code": "chatClient.prompt()\n    .user(question)\n    .advisors(a -> a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, \"category == 'benefits'\"))\n    .call().content();",
+    "options": ["Documents matching both filters", "Only acme documents; the request filter is ignored", "None; conflicting filters throw an exception", "Documents with category == 'benefits' from every tenant"],
+    "answer": 3,
+    "explanation": "The request-level `FILTER_EXPRESSION` replaces the builder's filter instead of being combined with it. Build the complete expression, tenant clause included, on the server for every request.",
+    "ref": "spring-ai-vector-store-filtering"
+  },
+  {
+    "id": "mcq-spring-ai-6",
+    "difficulty": "medium",
+    "q": "In Spring AI 2.x you call ChatModel.call(prompt) directly, with tool callbacks in the prompt's options, and the model asks for a tool. What happens?",
+    "options": ["The response carries the tool-call request and nothing is executed", "The ChatModel runs the tool and calls the model again", "An UnsupportedOperationException is thrown", "The tool callbacks are silently dropped from the request"],
+    "answer": 0,
+    "explanation": "Spring AI 2.0 removed the internal tool loop from every ChatModel. Use ChatClient, which auto-registers ToolCallingAdvisor, or drive the loop yourself with ToolCallingManager.",
+    "ref": "spring-ai-tool-calling"
+  },
+  {
+    "id": "mcq-spring-ai-7",
+    "difficulty": "medium",
+    "q": "This call fails against OpenAI but works when the switch is removed. Why?",
+    "code": "List<Invoice> invoices = chatClient.prompt()\n    .user(text)\n    .call()\n    .entity(new ParameterizedTypeReference<List<Invoice>>() {},\n            spec -> spec.useProviderStructuredOutput());",
+    "options": ["ParameterizedTypeReference is not supported by entity()", "Records cannot be deserialized by BeanOutputConverter", "OpenAI's Structured Outputs API does not accept a top-level JSON array schema", "Native structured output only works with stream()"],
+    "answer": 2,
+    "explanation": "Wrap the list in a record such as `record Invoices(List<Invoice> items)`, or use the default prompt-based conversion, which handles top-level arrays.",
+    "ref": "spring-ai-structured-output"
+  },
+  {
+    "id": "mcq-spring-ai-8",
+    "difficulty": "medium",
+    "q": "Why pass the customer id to a @Tool method through ToolContext rather than as a normal parameter?",
+    "options": ["ToolContext values are cached between calls", "ToolContext reaches the tool without being part of the schema the model fills in", "Normal parameters cannot be strings", "ToolContext makes the tool return its result directly"],
+    "answer": 1,
+    "explanation": "Anything in the tool's JSON schema can be set by the model, or by a prompt injection. ToolContext is server-side data handed to the tool at invocation time and never sent to the model.",
+    "ref": "spring-ai-tool-calling"
+  },
+  {
+    "id": "mcq-spring-ai-9",
+    "difficulty": "hard",
+    "q": "A nightly job re-reads every PDF, splits it with TokenTextSplitter and calls vectorStore.add(chunks). After a month most chunks appear many times. What is the root cause?",
+    "options": ["TokenTextSplitter duplicates text when chunk overlap is set", "PgVectorStore ignores document ids on insert", "TokenCountBatchingStrategy resends each batch on retry", "New documents and split chunks get random UUIDs, so each run inserts new rows"],
+    "answer": 3,
+    "explanation": "`Document` uses a random id generator by default. Make ingestion idempotent: skip unchanged files by content hash, delete a changed file's chunks by filter, and write chunks with deterministic ids.",
+    "ref": "spring-ai-etl-ingestion"
+  },
+  {
+    "id": "mcq-spring-ai-10",
+    "difficulty": "hard",
+    "q": "In Spring AI 2.0 a ChatClient uses MessageChatMemoryAdvisor and tools, both at their default orders. A turn involves two tool calls. What does the chat memory store for that turn?",
+    "options": ["Every assistant tool call and every tool result", "Only the tool results", "The user message and the final assistant reply", "Nothing, because memory is disabled when tools are present"],
+    "answer": 2,
+    "explanation": "The memory advisor's default order (HIGHEST_PRECEDENCE + 200) places it outside ToolCallingAdvisor (+ 300). The tool advisor keeps the intermediate tool messages in its own history, so memory stores only the final exchange. Session memory in 2.1 also stores tool calls and results.",
+    "ref": "spring-ai-chat-memory"
+  }
+]

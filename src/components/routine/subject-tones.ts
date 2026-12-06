@@ -6,7 +6,7 @@ export type SubjectInfo = { name: string; tone: SubjectTone };
 
 const SLATE: SubjectTone = { text: 'text-slate-600 dark:text-slate-400', fill: 'bg-slate-600 dark:bg-slate-400' };
 
-/** Eight tones cycle through subjects.json order, so 16 subjects share colours; names stay on every chip. */
+/** Eight tones cycle through subjects.json order, so 20 subjects share colours; names stay on every chip. */
 const TONES: SubjectTone[] = [
   { text: 'text-yellow-800 dark:text-yellow-400', fill: 'bg-yellow-700 dark:bg-yellow-400' },
   { text: 'text-cyan-700 dark:text-cyan-400', fill: 'bg-cyan-700 dark:bg-cyan-400' },

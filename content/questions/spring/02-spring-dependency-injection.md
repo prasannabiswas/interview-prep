@@ -19,7 +19,7 @@ followUps:
       per-request data in local variables or request-scoped beans.
 difficulty: medium
 tags: [spring, architecture]
-order: 25
+order: 2
 answer: >-
   With constructor injection the dependencies are explicit and `final`, the object can never exist half-wired, a
   missing bean fails at startup, and a unit test can simply call `new OrderService(repository, gateway)` with mocks and

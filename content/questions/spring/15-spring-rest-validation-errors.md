@@ -19,7 +19,7 @@ followUps:
       enforced.
 difficulty: medium
 tags: [spring, networking]
-order: 26
+order: 15
 answer: >-
   I accept a request DTO, a record with Jakarta Bean Validation constraints like `@NotBlank`, `@NotEmpty` and
   `@Positive`, and mark the parameter `@Valid @RequestBody` in a `@RestController`; that needs
@@ -95,7 +95,6 @@ public class ApiExceptionHandler {
   "title": "Bad Request",
   "status": 400,
   "detail": "Request validation failed",
-  "instance": "/api/orders",
   "errors": {
     "customerId": "must not be blank",
     "lines[0].quantity": "must be greater than 0"
@@ -111,7 +110,7 @@ public class ApiExceptionHandler {
 | Business conflict, such as a duplicate or an invalid state change | `409` |
 | Unexpected error | `500` with a generic message; details only in the logs |
 
-Spring fills in `instance` with the request path when the handler leaves it empty.
+Before Spring 7.1, Spring filled in `instance` with the request path when the handler left it empty. From 7.1 it leaves `instance` unset, because RFC 9457 means it to identify this specific occurrence of the problem; set it yourself, for example to an error id you can look up in the logs.
 
 Setting `spring.mvc.problemdetails.enabled=true` makes Spring's own MVC exceptions, such as an unsupported media type, use the same `ProblemDetail` format.
 

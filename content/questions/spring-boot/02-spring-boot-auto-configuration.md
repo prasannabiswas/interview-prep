@@ -20,7 +20,7 @@ followUps:
       starter module that only pulls in the library and the auto-configuration.
 difficulty: medium
 tags: [spring]
-order: 24
+order: 2
 answer: >-
   A starter is a curated dependency bundle: `spring-boot-starter-web` pulls in Spring MVC, embedded Tomcat and Jackson
   at versions that work together. Auto-configuration is what turns those jars into beans. `@SpringBootApplication`

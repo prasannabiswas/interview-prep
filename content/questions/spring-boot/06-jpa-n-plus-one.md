@@ -22,7 +22,7 @@ followUps:
       fetch those parents with their collections, or rely on batch fetching.
 difficulty: hard
 tags: [spring, performance, senior]
-order: 27
+order: 6
 answer: >-
   N+1 means one query loads N parent rows, and then touching a lazy association on each one triggers another query
   per row: 1 query for 50 orders plus 50 for their lines. JPA makes `@OneToMany` and `@ManyToMany` lazy by default but

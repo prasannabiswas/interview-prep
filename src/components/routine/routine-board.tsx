@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { customSubjectId, dateKey, formatDayRange, rollOver, scheduleDay, weekFrom } from '@/lib/routine';
 import { useRoutine, useToday } from '@/hooks/use-routine';
 import { Button } from '@/components/ui/button';
 import { BacklogColumn } from './backlog-column';
+import { BlockEditor } from './block-editor';
 import { DayColumn, type DayPlan } from './day-column';
 import { RoutineHeader } from './routine-header';
 import { type RoutineSubject, subjectLookup } from './subject-tones';
@@ -13,6 +15,7 @@ export function RoutineBoard({ subjects }: { subjects: RoutineSubject[] }) {
   const today = useToday();
   const routine = useRoutine();
   const dnd = useBoardDnd();
+  const [editor, setEditor] = useState<{ id: string; open: boolean; key: number } | null>(null);
 
   if (!today) return <main id="main" className="min-h-[760px]" />;
 
@@ -35,6 +38,11 @@ export function RoutineBoard({ subjects }: { subjects: RoutineSubject[] }) {
   for (const b of planned) minsBySubject.set(b.subject, (minsBySubject.get(b.subject) ?? 0) + b.mins);
   const mix = [...minsBySubject].map(([id, mins]) => ({ id, mins, ...subjectOf(id) })).sort((a, b) => b.mins - a.mins);
   const selectedBlock = blocks.find((b) => b.id === dnd.selected);
+  const openEditor = (id: string) => setEditor((e) => ({ id, open: true, key: (e?.key ?? 0) + 1 }));
+  const editing = blocks.find((b) => b.id === editor?.id);
+  const placement = days.flatMap((d) =>
+    d.slots.filter((s) => s.block.id === editor?.id).map(({ from, to }) => ({ date: d.date, from, to }))
+  )[0];
 
   return (
     <main id="main" className="mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-6 sm:px-6">
@@ -60,15 +68,32 @@ export function RoutineBoard({ subjects }: { subjects: RoutineSubject[] }) {
       ) : null}
 
       <div className="flex flex-wrap items-start gap-4">
-        <BacklogColumn blocks={blocks.filter((b) => b.date === null)} subjects={subjects} custom={custom} subjectOf={subjectOf} dnd={dnd} />
+        <BacklogColumn
+          blocks={blocks.filter((b) => b.date === null)}
+          subjects={subjects}
+          custom={custom}
+          subjectOf={subjectOf}
+          dnd={dnd}
+          onEdit={openEditor}
+        />
         <section aria-label="Next 7 days" className="min-w-0 flex-[999_1_640px] scrollbar-thin overflow-x-auto pb-1.5">
           <div className="grid min-w-[1430px] grid-cols-[repeat(7,minmax(196px,1fr))] gap-3">
             {days.map((day) => (
-              <DayColumn key={day.key} day={day} goal={routine.goal} dnd={dnd} subjectOf={subjectOf} />
+              <DayColumn key={day.key} day={day} goal={routine.goal} dnd={dnd} subjectOf={subjectOf} onEdit={openEditor} />
             ))}
           </div>
         </section>
       </div>
+
+      <BlockEditor
+        key={editor?.key}
+        block={editing}
+        placement={placement}
+        open={editor?.open ?? false}
+        subjects={subjects}
+        custom={custom}
+        onClose={() => setEditor((e) => e && { ...e, open: false })}
+      />
     </main>
   );
 }

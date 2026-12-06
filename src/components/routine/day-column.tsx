@@ -23,6 +23,7 @@ type DayColumnProps = {
   goal: number;
   dnd: BoardDnd;
   subjectOf: (id: string) => SubjectInfo;
+  onEdit: (id: string) => void;
 };
 
 function StepButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -35,7 +36,7 @@ function StepButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   );
 }
 
-export function DayColumn({ day, goal, dnd, subjectOf }: DayColumnProps) {
+export function DayColumn({ day, goal, dnd, subjectOf, onEdit }: DayColumnProps) {
   const { key, date, offset, start, slots, mins } = day;
   const last = slots.at(-1);
   const pct = Math.min(100, Math.round((mins / goal) * 100));
@@ -100,6 +101,7 @@ export function DayColumn({ day, goal, dnd, subjectOf }: DayColumnProps) {
             label={formatClockRange(from, to)}
             meta={`${block.id} · ${formatDuration(block.mins)}`}
             dnd={dnd}
+            onEdit={() => onEdit(block.id)}
             onToggleDone={() => toggleDone(block.id)}
           />
         ))}
